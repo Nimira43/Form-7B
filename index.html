@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Form 7B</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="band top-band">
+      <div class="top">
+        <h1>Form 7B</h1>
+        <p>Incident 4471 · <span id="loc">Department of Impossible Administration</span></p>
+        <button id="newgame" class="newgame" type="button">New game</button>
+      </div>
+    </header>
+
+    <main class="cab" aria-label="Game">
+      <div class="screen">
+        <canvas
+          id="cv"
+          aria-label="Game scene. Pick a tool, then click things in the scene. Click the floor to walk."
+        ></canvas>
+        <div id="mut" class="mut" hidden>
+          <span><b>Reality mutation:</b> <span id="mutTxt"></span></span>
+          <button id="complain" type="button">File a complaint</button>
+        </div>
+        <div id="end" class="end" hidden>
+          <div class="card">
+            <div class="stampbig">RESOLVED</div>
+            <h2>Incident 4471 closed</h2>
+            <p>
+              The rain falls down. The cloud is calm. The signpost is ashamed of its past. Form 7A
+              is in your pocket, but the Holy Form 7B is still out there somewhere.
+            </p>
+            <p class="nxt">Next in the in-tray: The City of Forgotten Ideas (coming soon).</p>
+            <div class="row">
+              <button id="keep" type="button">Keep poking around</button>
+              <button id="again" type="button">Start again</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="act" class="act">Inspect <b>…</b></div>
+      <div id="msg" class="msg" role="log" aria-live="polite">
+        <div class="who" id="who"></div>
+        <div class="line" id="line"></div>
+        <div class="more" id="more"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+      <div class="bar">
+        <div class="tray" id="tools"><span class="lbl">Department-issue tools</span></div>
+        <div class="tray" id="pocket"><span class="lbl">Pocket dimension (unreliable)</span></div>
+      </div>
+    </main>
+
+    <section class="band">
+      <div class="notes">
+        <div>
+          <h2>How to play</h2>
+          <ul>
+            <li>Pick a tool, then click something. The inspector walks over and does it.</li>
+            <li>Click the floor to walk. Inspecting happens from wherever you are.</li>
+            <li>
+              Click a pocket item to use it on something. With Inspect or a stamp selected, clicking
+              an item inspects or stamps it.
+            </li>
+            <li>Progress saves automatically in this browser.</li>
+          </ul>
+          <p class="small">
+            Press the backtick key (`) for the debug overlay: hotspots, walk areas, paths and flags.
+          </p>
+        </div>
+        <details>
+          <summary>Stuck? Hints (spoilers)</summary>
+          <ol>
+            <li>Take the report from your in-tray.</li>
+            <li>
+              Find Form 12 in the filing cabinet. Stamp it APPROVED in your pocket, then use it on
+              the Stamp-O-Matic.
+            </li>
+            <li>Fill your teapot at the urn on top of the cabinet.</li>
+            <li>Take the lift sideways to the valley.</li>
+            <li>Deny the rain. Calm the sulking cloud with tea. Deny the signpost's position.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,392 @@
+// The Department of Impossible Administration: your desk, the hub.
+import { INK } from '../../engine/render.js'
+
+const COLIN = [
+  ["Hello. I'm Colin. Just a normal bloke.", 'Three colleagues quietly back away.'],
+  [
+    'Had a sandwich for lunch. A normal one. Not Professor Sandwich, obviously.',
+    'Nobody believes him.',
+  ],
+  ['Weekend? Oh, normal. Went to the shops. Came back.', 'A security guard writes this down.'],
+]
+
+export default {
+  id: 'office',
+  name: 'Department of Impossible Administration',
+  walk: [
+    [20, 442],
+    [940, 442],
+    [952, 532],
+    [8, 532],
+  ],
+  depth: [430, 530, 0.92, 1.08],
+  entries: { start: [440, 488], valley: [897, 470] },
+  eyes: [
+    [628, 330],
+    [652, 330],
+    [765, 410],
+    [395, 370],
+    [419, 370],
+  ],
+
+  objects: [
+    {
+      id: 'cal',
+      name: 'Calendar',
+      r: [30, 40, 80, 100],
+      at: [70, 458],
+      on: {
+        inspect: 'Three Tuesdays at once. Payroll is furious. Wednesday has gone into hiding.',
+        take: 'Removing a Tuesday needs a permit. And there are three of them.',
+      },
+    },
+    {
+      id: 'colin',
+      name: 'Colin',
+      the: 'Colin',
+      voice: 'Colin',
+      speak: [135, 150],
+      color: '#b8f5c0',
+      r: [80, 172, 112, 82],
+      at: [150, 458],
+      on: {
+        inspect: 'Colin. A perfectly normal human. Everyone watches him with deep suspicion.',
+        talk: (g) => {
+          g.st.f.colin = ((g.st.f.colin || 0) + 1) % COLIN.length
+          const L = COLIN[g.st.f.colin]
+          g.say(['Colin', L[0]], L[1])
+        },
+        tea: (g) =>
+          g.say(
+            ['Colin', 'No thanks. Had a normal cup earlier. Normal temperature.'],
+            'Someone across the office notes this down.',
+          ),
+        take: (g) =>
+          g.say(['Colin', "Please don't. I'm normal. Normal people don't get pocketed."]),
+        item: {
+          moustache: (g) =>
+            g.say(
+              'Colin puts on the emergency moustache. The office relaxes slightly. He looks much less normal now.',
+              ['Colin', 'Can I keep it?'],
+              ['Inspector', 'Department property.'],
+            ),
+        },
+      },
+    },
+    {
+      id: 'notice',
+      name: 'Noticeboard',
+      r: [250, 70, 70, 90],
+      at: [285, 458],
+      on: {
+        inspect:
+          'A resignation letter. "Dear all, I quit. Lighting up nights for nothing. Regards, the Moon."',
+        take: "It's evidence. Of what, nobody knows.",
+      },
+    },
+    {
+      id: 'poster',
+      name: 'Committee poster',
+      r: [360, 60, 160, 130],
+      at: [440, 458],
+      on: {
+        inspect:
+          'THE COMMITTEE OF FLOATING EYEBROWS IS WATCHING. They approve all changes to reality. They are permanently furrowed.',
+        talk: 'The eyebrows rise very slightly. That is the most approval you will get this year.',
+        stamp: {
+          APPROVED:
+            "You approve the Committee. The eyebrows lower in disgust. Nobody approves the Committee. That's their job.",
+        },
+      },
+    },
+    {
+      id: 'desk',
+      name: 'Your desk',
+      the: 'your desk',
+      r: [270, 320, 290, 110],
+      at: [420, 458],
+      on: {
+        inspect:
+          'My desk. JUNIOR REALITY INSPECTOR. The drawers hold three paperclips and a sense of foreboding.',
+      },
+    },
+    {
+      id: 'tray',
+      name: 'In-tray',
+      r: [296, 284, 92, 40],
+      at: [342, 458],
+      on: {
+        inspect: (g) =>
+          g.look(
+            g.st.f.report
+              ? 'My in-tray. Empty, like a Tuesday. Any of them.'
+              : 'My in-tray. One incident report, marked URGENT, VERY URGENT and ALSO URGENT.',
+          ),
+        take: (g) => {
+          if (g.st.f.report) return g.look('Empty. I checked underneath. Also empty.')
+          g.st.f.report = true
+          g.give('report')
+          g.say(
+            'You take Incident Report 4471: "Valley of Incorrect Weather. Rain falling upward."',
+            ['Inspector', 'Someone has to sort it out. Me, specifically.'],
+            'The lift goes sideways to anywhere. It may want to see the report.',
+          )
+        },
+      },
+    },
+    {
+      id: 'cabinet',
+      name: 'Filing cabinet',
+      r: [590, 250, 90, 190],
+      at: [630, 458],
+      on: {
+        inspect:
+          'Forms are filed under F, under their numbers, and under "Forms, numbered, filed under F".',
+        take: (g) => {
+          if (g.st.f.form12)
+            return g.look('The rest is all Form 12-B: Application to Apply. I leave it.')
+          g.st.f.form12 = true
+          g.give('form12')
+          g.say('You find Form 12: Application for a Stamp. It was filed under "Probably Fine".')
+        },
+      },
+    },
+    {
+      id: 'urn',
+      name: 'Tea urn',
+      teaSource: true,
+      r: [600, 168, 72, 84],
+      at: [640, 458],
+      on: {
+        inspect: 'The union-issued tea urn. Permanently stewing. Strong enough to calm weather.',
+        tea: (g) => {
+          if (g.st.tea) return g.look('Teapot is already full. Union rules: one pot at a time.')
+          g.st.tea = true
+          g.say("You fill the union-issued emergency teapot. It's hot enough to negotiate with.")
+        },
+        take: "Union property. Touch it and there'll be a strike.",
+      },
+    },
+    {
+      id: 'machine',
+      name: 'Stamp-O-Matic',
+      the: 'the Stamp-O-Matic',
+      voice: 'Stamp-O-Matic',
+      speak: [765, 200],
+      color: '#ffe14d',
+      r: [705, 222, 120, 218],
+      at: [765, 458],
+      on: {
+        inspect:
+          'The Stamp-O-Matic. It dispenses stamps. It has one eye, and the eye has opinions.',
+        talk: (g) =>
+          g.say([
+            'Stamp-O-Matic',
+            g.st.stamps.includes('DENIED')
+              ? 'YOU HAVE ALL AVAILABLE STAMPS. FURTHER STAMPS REQUIRE A SEQUEL.'
+              : 'STAMPS ISSUED ONLY ON RECEIPT OF FORM 12, DULY APPROVED. HAVE A STAMPTASTIC DAY.',
+          ]),
+        take: (g) =>
+          g.say([
+            'Stamp-O-Matic',
+            'I AM NOT A STAMP. I AM A STAMP PROVIDER. THE DISTINCTION IS LEGAL.',
+          ]),
+        stamp: {
+          APPROVED: (g) =>
+            g.say(['Stamp-O-Matic', 'MACHINE APPROVED. THANK YOU. I WILL TELL MY MOTHER.']),
+          DENIED: (g) =>
+            g.say(['Stamp-O-Matic', 'DENYING THE DISPENSER OF DENIAL IS A PARADOX. PLEASE STOP.']),
+        },
+        item: {
+          form12: (g) => {
+            if (!g.st.f.f12ok) {
+              return g.say([
+                'Stamp-O-Matic',
+                'FORM 12 NOT APPROVED. APPLICATIONS MUST BE APPROVED. BY SOMEONE. ANYONE.',
+              ])
+            }
+            g.drop('form12')
+            g.addStamp('DENIED')
+            g.say(
+              [
+                'Stamp-O-Matic',
+                'FORM 12 ACCEPTED. ISSUING ONE (1) DENIED STAMP. USE WISELY. OR WIDELY. THE MANUAL IS UNCLEAR.',
+              ],
+              "You got the DENIED stamp. It's heavier than APPROVED. Saying no always is.",
+            )
+          },
+        },
+      },
+    },
+    {
+      id: 'lift',
+      name: 'Lift (goes sideways)',
+      the: 'the lift',
+      voice: 'Lift',
+      speak: [897, 130],
+      color: '#d9ccff',
+      exit: 'valley',
+      r: [850, 150, 95, 290],
+      at: [897, 456],
+      go: (g) => {
+        if (!g.has('report')) {
+          return g.say([
+            'Lift',
+            'DESTINATION? ... NO INCIDENT REPORT, NO DESTINATION. SIDEWAYS IS A PRIVILEGE.',
+          ])
+        }
+        g.travel('valley')
+      },
+      on: {
+        inspect:
+          'The Department lift. It only travels sideways. Nobody knows where the stairs went.',
+      },
+    },
+  ],
+
+  draw(d, now, g) {
+    const { ctx } = d
+    const f = g.st.f
+    ctx.fillStyle = '#f4b52c'
+    ctx.fillRect(0, 0, 960, 540)
+    ctx.fillStyle = '#e8961c'
+    for (let x = 0; x < 960; x += 48) ctx.fillRect(x, 0, 20, 400)
+    ctx.fillStyle = '#14837a'
+    ctx.fillRect(0, 400, 960, 140)
+    ctx.fillStyle = '#d6337f'
+    for (let i = 0; i < 20; i++) {
+      for (let j = 0; j < 4; j++) if ((i + j) % 2) ctx.fillRect(i * 48, 400 + j * 35, 48, 35)
+    }
+    d.cut(d.R(-5, 392, 970, 12), '#7a3b12')
+
+    // calendar
+    d.piv(70, 40, d.wob(1.3, 0.05), () => {
+      d.cut(d.R(-40, 0, 80, 100), '#fff7e0')
+      for (let i = 0; i < 3; i++) d.txt('TUESDAY', 0, 26 + i * 24, 13, '#c21d2a')
+    })
+
+    // Colin, peering over his partition
+    const cb = Math.round(Math.sin(d.T * 1.7)) * 3
+    d.cut(d.R(92, 238 + cb, 86, 30), '#6f7782')
+    d.cut(d.E(135, 210 + cb, 29, 33), '#f2c9a0')
+    d.cut(d.P(106, 200 + cb, 112, 180 + cb, 160, 178 + cb, 166, 200 + cb), '#6b4a2b')
+    ctx.fillStyle = INK
+    ctx.fillRect(122, 210 + cb, 5, 5)
+    ctx.fillRect(143, 210 + cb, 5, 5)
+    ctx.fillRect(126, 228 + cb, 18, 3)
+    d.cut(d.R(30, 255, 200, 145), '#9aa3ad')
+    d.txt('C. SMITH · NORMAL', 130, 285, 13, '#2c3138')
+
+    // noticeboard
+    d.cut(d.R(250, 70, 70, 90), '#b77a3d')
+    d.piv(285, 115, d.wob(2, 0.06), () => {
+      d.cut(d.R(-22, -30, 44, 58), '#ffffff', 2)
+      d.txt('I QUIT', 0, -16, 11, INK)
+      ctx.fillStyle = '#888'
+      for (let i = 0; i < 4; i++) ctx.fillRect(-15, -4 + i * 7, 30, 2)
+      d.txt('· the Moon', 0, 22, 9, INK)
+    })
+
+    // Committee poster with floating eyebrows
+    d.cut(d.R(360, 60, 160, 130), '#f7f0dc')
+    d.txt('THE COMMITTEE', 440, 84, 16, '#c21d2a', 'Abril Fatface')
+    d.txt('IS WATCHING', 440, 172, 16, '#c21d2a', 'Abril Fatface')
+    ctx.lineCap = 'round'
+    ctx.lineWidth = 7
+    ctx.strokeStyle = INK
+    for (let i = 0; i < 3; i++) {
+      const ex = 395 + i * 45
+      const ey = 128 + Math.sin(d.T * 2 + i) * 9
+      ctx.beginPath()
+      ctx.moveTo(ex - 14, ey)
+      ctx.quadraticCurveTo(ex - 7, ey - 9, ex, ey - 2)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(ex + 4, ey - 2)
+      ctx.quadraticCurveTo(ex + 11, ey - 9, ex + 18, ey)
+      ctx.stroke()
+    }
+
+    // desk
+    d.cut(d.R(285, 330, 18, 100), '#6b3a1a')
+    d.cut(d.R(530, 330, 18, 100), '#6b3a1a')
+    d.cut(d.R(300, 340, 230, 66), '#9b5a2a')
+    d.cut(d.R(270, 318, 290, 22), '#b8692e')
+    d.cut(d.R(420, 300, 92, 18), '#e9d27a', 2)
+    d.txt('JR. INSPECTOR', 466, 309, 10, INK)
+    ctx.lineWidth = 5
+    ctx.beginPath()
+    ctx.moveTo(535, 316)
+    ctx.lineTo(522, 270)
+    ctx.lineTo(545, 248)
+    ctx.stroke()
+    d.piv(545, 248, 0.5 + d.wob(1.5, 0.08), () =>
+      d.cut(d.P(-20, 0, 20, 0, 10, -26, -10, -26), '#2bb673'),
+    )
+    if (!f.report) {
+      d.piv(342, 292, d.wob(3, 0.04), () => {
+        d.cut(d.R(-32, -6, 64, 14), '#ffffff', 2)
+        d.txt('URGENT', 0, 1, 10, '#c21d2a')
+      })
+    }
+    d.cut(d.P(300, 318, 384, 318, 378, 298, 306, 298), '#c9c9d6')
+
+    // filing cabinet, tea urn on top
+    d.cut(d.R(590, 250, 90, 190), '#6d7f8f')
+    const lab = ['F', '12', 'F/12']
+    for (let i = 0; i < 3; i++) {
+      const open = !f.form12 && i === 1 ? Math.round(Math.sin(d.T * 1.2) + 1) * 3 : 0
+      d.cut(d.R(598 + open, 262 + i * 58, 74, 48), '#8497a8')
+      d.cut(d.R(624 + open, 280 + i * 58, 22, 8), '#c9d3dc', 2)
+      d.txt(lab[i], 635 + open, 304 + i * 58, 11, INK)
+    }
+    d.cut(d.R(610, 196, 50, 54), '#c0c7cf')
+    d.cut(d.E(635, 196, 25, 10), '#dfe4ea')
+    d.cut(d.R(658, 232, 14, 7), '#9aa3ad', 2)
+    d.txt('UNION', 635, 222, 11, '#c21d2a')
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'
+    for (let i = 0; i < 2; i++) {
+      const sx = 625 + i * 18
+      ctx.beginPath()
+      ctx.moveTo(sx, 182)
+      ctx.bezierCurveTo(sx - 10, 170 - Math.sin(d.T * 3 + i) * 4, sx + 10, 160, sx, 148)
+      ctx.stroke()
+    }
+
+    // Stamp-O-Matic
+    d.cut(d.R(705, 240, 120, 200), '#d62b3b')
+    d.cut(d.E(765, 240, 60, 22), '#ee6676')
+    if (Math.floor(now / 160) % 25 === 0) {
+      ctx.lineWidth = 4
+      ctx.strokeStyle = INK
+      ctx.beginPath()
+      ctx.moveTo(745, 276)
+      ctx.lineTo(785, 276)
+      ctx.stroke()
+    } else d.eye(765, 276, 17)
+    d.cut(d.R(735, 330, 60, 10), INK, 2)
+    d.txt('STAMP-O-MATIC', 765, 380, 14, '#fff3c4', 'Abril Fatface')
+    d.cut(d.R(806, 196, 11, 44), '#8b8f97', 2)
+    const puff = Math.floor(now / 400) % 3
+    d.cut(d.E(812 + puff * 4, 186 - puff * 9, 8 + puff * 3, 6 + puff * 2), '#ffffff', 2)
+
+    // lift
+    d.cut(d.R(850, 150, 95, 290), '#5a4a8a')
+    d.cut(d.R(860, 192, 37, 248), '#c9b8ff')
+    d.cut(d.R(898, 192, 37, 248), '#c9b8ff')
+    d.cut(d.R(864, 158, 66, 26), INK, 2)
+    const ax = Math.sin(d.T * 3) * 8
+    ctx.fillStyle = '#ffd23f'
+    ctx.beginPath()
+    ctx.moveTo(872 + ax, 171)
+    ctx.lineTo(884 + ax, 164)
+    ctx.lineTo(884 + ax, 178)
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(922 - ax, 171)
+    ctx.lineTo(910 - ax, 164)
+    ctx.lineTo(910 - ax, 178)
+    ctx.fill()
+  },
+}

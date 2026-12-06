@@ -1,0 +1,117 @@
+# Form 7B
+
+A Monty Python-flavoured point-and-click adventure. You are a Junior Reality Inspector at the
+Department of Impossible Administration, armed with a clipboard, a rubber stamp, an unreliable
+pocket dimension and a union-issued emergency teapot.
+
+Vanilla JS + Canvas 2D, built with Vite. No runtime dependencies.
+
+## Run it
+
+```bash
+npm install
+npm run dev       # dev server with hot reload
+npm run build     # production build in dist/
+npm run format    # Prettier (single quotes, no semicolons)
+```
+
+Press the backtick key (`` ` ``) in game for the debug overlay, or open the page with `#debug`.
+In the browser console, `form7b.g` is the game API and `form7b.st` the current state,
+so `form7b.g.give('form12')` or `form7b.g.travel('valley')` work for testing.
+
+## Layout
+
+```
+src/
+  main.js              game config: scenes, items, starting state, intro
+  style.css
+  engine/
+    game.js            state, interaction rules, scene switching, frame loop
+    render.js          canvas setup, cut-out helpers (cut, piv, eye, speech…)
+    walk.js            walkable polygons, clamping, pathfinding
+    player.js          the inspector: movement, depth scaling, drawing
+    dialogue.js        message queue, choices, dialogue trees
+    absurdity.js       the Absurdity Engine (random reality mutations)
+    save.js            autosave to localStorage
+    debug.js           authoring overlay
+    ui.js              tool tray, pocket, action line
+    audio.js           synthesised stamp thump and thunder
+  data/
+    items.js           inventory items
+    scenes/
+      office.js        the Department (hub)
+      valley.js        Valley of Incorrect Weather
+```
+
+## Writing content
+
+Everything the player can touch is data. A scene looks like this:
+
+```js
+export default {
+  id: 'valley',
+  name: 'Valley of Incorrect Weather',      // shown in the header
+  walk: [[30, 442], [740, 424], ...],        // walkable polygon (concave is fine)
+  depth: [415, 530, 0.8, 1.05],              // [farY, nearY, farScale, nearScale]
+  entries: { start: [120, 470], office: [110, 470] }, // where you appear, keyed by previous scene
+  eyes: [[598, 300], ...],                   // where eyes appear when everything turns suspicious
+  onEnter(g, from) {},                       // optional
+  after(g) {},                               // optional, runs after every action (puzzle checks)
+  objects: [...],
+  draw(d, now, g, dt) {},                    // background art
+  sprites(d, now, g) { return [{ y, draw }] }, // optional, depth-sorted with the inspector
+  front(d, now, g) {},                       // optional, drawn over everything
+}
+```
+
+An object:
+
+```js
+{
+  id: 'cloud',
+  name: 'Cloud in a tie',     // shown on hover
+  the: 'the cloud',           // used in generic responses
+  r: [330, 42, 232, 132],     // hotspot [x, y, w, h], or a function for moving things
+  at: [446, 462],             // where the inspector stands to use it
+  vis: (g) => true,           // optional visibility
+  voice: 'Cloud',             // speaker name(s) for lines drawn above this object
+  speak: [446, 34],           // where those lines are drawn
+  color: '#ffffff',           // their colour
+  exit: 'office',             // makes it an exit; optional go(g) to add conditions
+  on: {
+    inspect: 'A string is spoken by the Inspector.',
+    take: (g) => {},          // or a function
+    talk: (g) => g.tree(TREE),
+    tea: (g) => {},
+    stamp: { DENIED: (g) => {}, APPROVED: '...' },
+    item: { sheep: (g) => {} },  // using a pocket item on it
+  },
+}
+```
+
+Anything not handled falls back to a generic absurd response.
+
+### The `g` API
+
+| Call                                      | Does                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------ |
+| `g.st`                                    | saved state: `scene`, `inv`, `stamps`, `tea`, and `f` for story flags    |
+| `g.say(...lines)`                         | queue lines: `'narration'`, `['Speaker', 'line']`, or a function to run  |
+| `g.look(text)`                            | the Inspector says something                                             |
+| `g.tree(def)`                             | run a dialogue tree `{ intro, options: [{ text, lines, end?, when? }] }` |
+| `g.give(id)` / `g.drop(id)` / `g.has(id)` | pocket dimension                                                         |
+| `g.addStamp('NAME')`                      | grant a new stamp (it appears in the tool tray)                          |
+| `g.travel(sceneId)`                       | change scene                                                             |
+| `g.rumble()`                              | thunder: sound and screen shake                                          |
+| `g.anim`                                  | scratch space for animation timers (not saved)                           |
+| `g.end()`                                 | show the end-of-incident card                                            |
+
+Put story progress in `g.st.f` so it autosaves. Bump `SAVE_VERSION` in `engine/game.js` if the
+state shape changes in a way old saves can't handle.
+
+## Next up
+
+- Zone 2: the City of Forgotten Ideas, with a third stamp
+- The Argument System (insult-swordfighting-style debates)
+- Procedural NPC and form generators
+- Real art to replace the placeholder cut-outs

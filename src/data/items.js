@@ -1,0 +1,49 @@
+// Inventory items. n = name, d = description (spoken by the Inspector).
+// Optional `stamp` handlers run when a stamp is used on the item in the pocket.
+
+export default {
+  report: {
+    n: () => 'Incident Report 4471',
+    d: () =>
+      '"Valley of Incorrect Weather. Rain falling upward. Thunder apologetic. Please restore order, or at least file something."',
+  },
+  form12: {
+    n: (st) => (st.f.f12ok ? 'Form 12 (approved)' : 'Form 12'),
+    d: (st) =>
+      st.f.f12ok
+        ? 'Form 12: Application for a Stamp. Approved, by me, for me. Airtight.'
+        : 'Form 12: Application for a Stamp. It has to be APPROVED before the Stamp-O-Matic will accept it.',
+    stamp: {
+      APPROVED: (g) => {
+        if (g.st.f.f12ok)
+          return g.look('Already approved. Approving it twice would be showing off.')
+        g.st.f.f12ok = true
+        g.say('You approve your own application.', [
+          'Inspector',
+          'Highly irregular. Totally standard.',
+        ])
+      },
+      DENIED: (g) =>
+        g.look(
+          'If I deny my own application, I need another application to appeal it. Better not.',
+        ),
+    },
+  },
+  moustache: {
+    n: () => 'Emergency moustache',
+    d: () => 'For emergencies of a moustache nature.',
+  },
+  kilo: {
+    n: () => 'One confused kilogram',
+    d: () => "It definitely weighs a kilogram. It just isn't sure of what.",
+  },
+  sheep: {
+    n: () => 'Snowflake (sheep)',
+    d: () => 'A tiny sheep. Technically a snowflake. It baas softly at zero degrees.',
+  },
+  form7a: {
+    n: () => 'Form 7A',
+    d: () =>
+      "Form 7A. Not to be confused with Form 7B. Nobody has ever seen Form 7B. Some say it doesn't exist. Others say it's in the City of Forgotten Ideas.",
+  },
+}
