@@ -81,17 +81,22 @@ function solve(g) {
       g.say(
         ['Thunder', '—that was a celebratory one. Sorry.'],
         'A rainbow appears, with its colours in the correct order for once.',
-        'A fish swims through the sky holding paperwork. It drops a page into your pocket dimension. Nobody comments on this.',
-        () => {
-          g.give('form7a')
-          g.say(
-            [
-              'Inspector',
-              'Form 7A. Not to be confused with the Holy Form 7B, which nobody has ever seen.',
-            ],
-            () => g.end(),
-          )
-        },
+        () =>
+          g.cameo('satsuma-3', () =>
+            g.say(
+              'A fish swims through the sky holding paperwork. It drops a page into your pocket dimension. Nobody comments on this.',
+              () => {
+                g.give('form7a')
+                g.say(
+                  [
+                    'Inspector',
+                    'Form 7A. Not to be confused with the Holy Form 7B, which nobody has ever seen.',
+                  ],
+                  () => g.end(),
+                )
+              },
+            ),
+          ),
       )
     },
   )
@@ -173,6 +178,9 @@ export default {
     [12, 532],
   ],
   depth: [415, 530, 0.8, 1.05],
+  web: 'tl',
+  cameoSpot: [320, 490],
+  peas: true,
   entries: { start: [120, 470], office: [110, 470] },
   eyes: [
     [598, 300],

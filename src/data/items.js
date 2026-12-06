@@ -6,6 +6,14 @@ export default {
     n: () => 'Incident Report 4471',
     d: () =>
       '"Valley of Incorrect Weather. Rain falling upward. Thunder apologetic. Please restore order, or at least file something."',
+    // Approving the report itself is the fourth-wall cheat (see the incident file).
+    stamp: {
+      APPROVED: (g) => g.cheat(),
+      DENIED: (g) =>
+        g.look(
+          "Denying an incident doesn't make it go away. I've tried. Ask my last three line managers.",
+        ),
+    },
   },
   form12: {
     n: (st) => (st.f.f12ok ? 'Form 12 (approved)' : 'Form 12'),

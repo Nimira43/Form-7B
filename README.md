@@ -109,6 +109,22 @@ Anything not handled falls back to a generic absurd response.
 Put story progress in `g.st.f` so it autosaves. Bump `SAVE_VERSION` in `engine/game.js` if the
 state shape changes in a way old saves can't handle.
 
+## Synyta, cameos, peas and the fourth wall
+
+- **Synyta** lives in a corner cobweb (`web: 'tl'` or `'tr'` on a scene). Clicking it costs one of
+  three visits per incident. Her hint is whatever `incident.hint(g)` returns for the current state,
+  wrapped in a random opener and closer from `data/synyta.js`. Visits are saved in `st.hints`.
+- **Cameos** (`data/cameos.js`) play once per game: automatically when `when(g)` is true in their
+  scene, or from a script with `g.cameo(id, done)`. `exit: 'hook'` has Synyta drag them off.
+  Each scene sets where they stand with `cameoSpot`.
+- **Ping pong peas**: add `peas: true` to a scene.
+- **Fourth wall**: talking to yourself runs `incident.fourthWall(g)`. In 4471 it lets slip that
+  stamping the incident report APPROVED resolves the incident, which `incident.cheat(g)` handles,
+  ending with the `cheat` version of the end card.
+
+Each new incident is a file in `data/incidents/` with `title`, `next`, `done(g)`, `hint(g)`,
+`fourthWall(g)`, `cheat(g)` and `endings`, registered in `main.js`.
+
 ## Next up
 
 - Zone 2: the City of Forgotten Ideas, with a third stamp

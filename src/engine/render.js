@@ -164,5 +164,43 @@ export function createRenderer(canvas) {
     ctx.restore()
   }
 
+  // Comic-strip speech bubble. (x, y) is where the bubble sits, (tx, ty) where the tail points.
+  d.bubble = (text, x, y, tx = x, ty = y + 30) => {
+    ctx.save()
+    ctx.font = "15px 'Special Elite', serif"
+    const max = 230
+    const lines = []
+    let line = ''
+    for (const w of text.split(' ')) {
+      const t = line ? line + ' ' + w : w
+      if (ctx.measureText(t).width > max && line) {
+        lines.push(line)
+        line = w
+      } else line = t
+    }
+    if (line) lines.push(line)
+    const bw = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 26
+    const bh = lines.length * 19 + 16
+    const bx = Math.min(Math.max(x - bw / 2, 6), W - bw - 6)
+    const by = Math.max(6, y - bh)
+    const mid = Math.min(Math.max(tx, bx + 18), bx + bw - 18)
+    d.cut(d.P(mid - 9, by + bh - 3, mid + 9, by + bh - 3, tx, ty), '#ffffff', 2)
+    d.cut(
+      () => {
+        ctx.beginPath()
+        ctx.roundRect(bx, by, bw, bh, 12)
+      },
+      '#ffffff',
+      2,
+    )
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(mid - 7, by + bh - 4, 14, 4)
+    ctx.fillStyle = INK
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'top'
+    lines.forEach((l, i) => ctx.fillText(l, bx + bw / 2, by + 9 + i * 19))
+    ctx.restore()
+  }
+
   return d
 }

@@ -1,5 +1,6 @@
 // Core game: state, interaction rules, scene switching and the frame loop.
-// Scenes and items are plain data (see src/data); handlers receive `g`, the game API.
+// Scenes, items, incidents and cameos are plain data (see src/data);
+// handlers receive `g`, the game API.
 import { createRenderer, W, H } from './render.js'
 import { createDialogue } from './dialogue.js'
 import {
@@ -15,20 +16,31 @@ import { createAbsurdity } from './absurdity.js'
 import { sfx } from './audio.js'
 import { saveGame, loadGame, clearGame } from './save.js'
 import { drawDebug } from './debug.js'
-import { renderTools, renderPocket, verbLabel, renderAction } from './ui.js'
+import { renderTools, renderPocket, renderPatience, verbLabel, renderAction } from './ui.js'
+import { webInfo, drawWeb, drawSynyta, drawHook } from './synyta.js'
+import { drawSatsuma } from './cameo.js'
+import { createPeas, drawPeas } from './peas.js'
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 const SAVE_VERSION = 1
+const HINTS_PER_INCIDENT = 3
 
 export function startGame(cfg) {
-  const { scenes, items, newState, intro, welcomeBack, rules } = cfg
+  const { scenes, items, incidents, cameos = [], synyta: SY, newState, intro, welcomeBack } = cfg
   const $ = (id) => document.getElementById(id)
   const cv = $('cv')
   const d = createRenderer(cv)
   const player = createPlayer()
 
-  let st = newState()
+  const normalize = (s) => {
+    s.hints = s.hints || {}
+    s.seen = s.seen || {}
+    s.incident = s.incident || Object.keys(incidents)[0]
+    return s
+  }
+
+  let st = normalize(newState())
   let verb = 'inspect'
   let sel = null
   let hover = null
@@ -37,10 +49,15 @@ export function startGame(cfg) {
   let shakeUntil = 0
   let fadeUntil = 0
   let lastGlitch = false
+  let syn = { phase: null, t0: 0 }
+  let cameo = null
+  let pendingCameo = null
+  const peas = createPeas(6)
   const fx = []
   const anim = {}
   const moon = { x: 480, y: 60 }
   const scene = () => scenes[st.scene]
+  const inc = () => incidents[st.incident]
 
   const ab = createAbsurdity({
     banner: $('mut'),
@@ -69,7 +86,7 @@ export function startGame(cfg) {
 
   const name = (id) => items[id].n(st)
 
-  // The API every scene, item and dialogue handler receives.
+  // The API every scene, item, incident and dialogue handler receives.
   const g = {
     get st() {
       return st
@@ -99,7 +116,14 @@ export function startGame(cfg) {
       shakeUntil = now + 650
       anim.thunderUntil = now + 650
     },
-    end: () => showEnd(),
+    cameo: (id, done) => {
+      const def = cameos.find((c) => c.id === id)
+      if (def) startCameo(def, done)
+      else if (done) done()
+    },
+    cheat: () => inc().cheat(g),
+    incident: () => inc(),
+    end: (kind) => showEnd(kind),
     name,
   }
 
@@ -118,15 +142,53 @@ export function startGame(cfg) {
     placePlayer(sc, from)
     fadeUntil = performance.now() + 450
     hover = null
-    $('loc').textContent = sc.name
+    syn = { phase: null, t0: 0 }
+    if (cameo && !cameo.def.blocking) cameo = null
     if (sc.onEnter) sc.onEnter(g, from)
     persist()
     ui()
   }
 
+  // ---------- built-in objects: yourself, and Synyta's web ----------
+  const selfObj = {
+    id: 'self',
+    name: 'Yourself (a celery)',
+    the: 'yourself',
+    self: true,
+    r: () => {
+      const s = depthScale(scene(), player.y)
+      return [player.x - 20 * s, player.y - 228 * s, 40 * s, 228 * s]
+    },
+    on: {
+      inspect: 'A stick of celery in a beanie and a bow tie. Devastatingly handsome. Mostly water.',
+      take: "I'm already holding myself together. Just about.",
+      tea: (g) => g.look("Not on duty. Celery and hot tea don't mix. I go limp."),
+      talk: (g) => inc().fourthWall(g),
+      stamp: {
+        APPROVED: (g) => g.look('I approve of myself. Somebody has to.'),
+        DENIED: (g) => g.look('I deny myself. Nothing happens. Classic me.'),
+      },
+      item: {
+        moustache: (g) =>
+          g.say(
+            'You put the moustache on the celery.',
+            ['Inspector', 'I look like a vegetable with a secret.'],
+            'You take it off again.',
+          ),
+      },
+    },
+  }
+  const webObj = {
+    id: 'web',
+    name: 'Corner cobweb (call Synyta)',
+    synyta: true,
+    r: () => webInfo(scene()).rect,
+    on: {},
+  }
+
   // ---------- interaction ----------
   const rectOf = (o) => (typeof o.r === 'function' ? o.r() : o.r)
-  const visible = () => scene().objects.filter((o) => !o.vis || o.vis(g))
+  const visible = () => [...scene().objects.filter((o) => !o.vis || o.vis(g)), selfObj, webObj]
   const the = (o) => o.the || 'the ' + o.name.toLowerCase()
 
   function hitAt(x, y) {
@@ -160,11 +222,12 @@ export function startGame(cfg) {
         ]),
       )
     }
-    if (v === 'talk')
+    if (v === 'talk') {
       return dlg.say(
         ['Inspector', `Hello, ${t}.`],
         `${cap(t)} has nothing to say, but looks like it's thinking about it.`,
       )
+    }
     return dlg.say(
       ['Inspector', `Cup of tea, ${t}?`],
       `${cap(t)} politely declines. More of a coffee type.`,
@@ -205,7 +268,7 @@ export function startGame(cfg) {
       }
       return after()
     }
-    if (v === 'tea' && !st.tea && !o.teaSource) {
+    if (v === 'tea' && !st.tea && !o.teaSource && !o.self) {
       g.look('My teapot is empty. A union teapot without tea is just a pot.')
       return after()
     }
@@ -215,7 +278,6 @@ export function startGame(cfg) {
 
   function after() {
     for (const sc of Object.values(scenes)) if (sc.after) sc.after(g)
-    if (rules) rules(g)
     persist()
     ui()
   }
@@ -233,6 +295,8 @@ export function startGame(cfg) {
       sel = null
       ui()
     }
+    if (o.synyta) return summonSynyta()
+    if (o.self) return act(o, v, arg, x, y)
     if (v === 'inspect') {
       faceTo(o)
       return act(o, v, arg, x, y)
@@ -247,7 +311,7 @@ export function startGame(cfg) {
 
   function invClick(id) {
     if (dlg.cur) return dlg.next()
-    if (dlg.open || ended) return
+    if (dlg.open || ended || (cameo && cameo.def.blocking)) return
     const it = items[id]
     if (verb === 'inspect') return g.look(it.d(st))
     if (verb.startsWith('stamp:')) {
@@ -255,10 +319,11 @@ export function startGame(cfg) {
       sfx('stamp')
       const h = it.stamp && it.stamp[s]
       if (h) h(g)
-      else
+      else {
         dlg.say(
           `You stamp the ${name(id).toLowerCase()} ${s}. It is now officially ${s.toLowerCase()}. Nothing else changes.`,
         )
+      }
       return after()
     }
     if (sel === id) {
@@ -282,9 +347,126 @@ export function startGame(cfg) {
     ui()
   }
 
+  // ---------- Synyta ----------
+  function hintsLeft() {
+    return HINTS_PER_INCIDENT - (st.hints[st.incident] || 0)
+  }
+
+  function summonSynyta() {
+    if (syn.phase) return
+    const I = inc()
+    syn = { phase: 'down', t0: performance.now() }
+    let lines
+    if (I.done(g)) lines = [['Synyta', pick(SY.done)]]
+    else if (hintsLeft() <= 0) lines = [['Synyta', pick(SY.refuse)]]
+    else {
+      st.hints[st.incident] = (st.hints[st.incident] || 0) + 1
+      lines = [
+        ['Synyta', pick(SY.openers)],
+        ['Synyta', I.hint(g)],
+        ['Synyta', pick(SY.closers)],
+      ]
+      if (hintsLeft() === 0) lines.push(['Synyta', SY.last])
+    }
+    dlg.say(...lines, () => {
+      syn = { phase: 'up', t0: performance.now() }
+    })
+    persist()
+    ui()
+  }
+
+  // Her height on the thread, stepped for the jerky cut-out feel.
+  function synY(now) {
+    if (!syn.phase) return null
+    const t = Math.floor((now - syn.t0) / 90) * 90
+    if (syn.phase === 'down') {
+      if (t >= 630) syn.phase = 'stay'
+      return Math.min(165, -50 + 215 * (t / 630))
+    }
+    if (syn.phase === 'stay') return 165
+    const y = 165 - 240 * (t / 540)
+    if (y < -60) {
+      syn = { phase: null, t0: 0 }
+      return null
+    }
+    return y
+  }
+
+  // ---------- cameos ----------
+  function startCameo(def, done) {
+    const spot = scene().cameoSpot || [560, 480]
+    cameo = { def, done, t0: performance.now(), tx: spot[0], gy: spot[1] }
+    st.seen[def.id] = true
+    persist()
+  }
+
+  function checkCameos(now) {
+    if (cameo || ended) return
+    const def = cameos.find((c) => c.scene === st.scene && c.when && !st.seen[c.id] && c.when(g))
+    if (!def) {
+      pendingCameo = null
+      return
+    }
+    if (!pendingCameo || pendingCameo.def !== def)
+      pendingCameo = { def, at: now + (def.delay ?? 1500) }
+    else if (now > pendingCameo.at) {
+      pendingCameo = null
+      startCameo(def)
+    }
+  }
+
+  function drawCameo(now) {
+    if (!cameo) return
+    const ENTER = 1700
+    const TALK = 3800
+    const EXIT = 1900
+    const { def, tx, gy } = cameo
+    const t = Math.floor((now - cameo.t0) / 90) * 90
+    const w = webInfo(scene())
+    let x = tx
+    let talking = false
+    let flail = false
+    let hookTip = null
+    let moving = false
+    if (t < ENTER) {
+      x = 1010 - (1010 - tx) * (t / ENTER)
+      moving = true
+    } else if (t < ENTER + TALK) {
+      talking = true
+    } else if (t < ENTER + TALK + EXIT) {
+      const e = (t - ENTER - TALK) / EXIT
+      if (def.exit === 'hook') {
+        const hx0 = w.side < 0 ? -40 : 1000
+        if (e < 0.4) hookTip = hx0 + (tx - hx0) * (e / 0.4)
+        else {
+          flail = true
+          x = tx + (hx0 + w.side * 80 - tx) * ((e - 0.4) / 0.6)
+          hookTip = x
+        }
+      } else {
+        x = tx + (1010 - tx) * e
+        moving = true
+      }
+    } else {
+      const done = cameo.done
+      cameo = null
+      if (done) done()
+      return
+    }
+    const y = moving ? gy - Math.abs(Math.sin((now - cameo.t0) / 140)) * 10 : gy
+    if (def.who === 'satsuma') drawSatsuma(d, x, y, talking, flail)
+    if (talking) d.bubble(def.line, x, y - 120, x - 6, y - 72)
+    if (hookTip !== null) {
+      drawSynyta(d, w.x, 120, true)
+      drawHook(d, w.side, hookTip, y - 62)
+      if (def.hookLine) d.bubble(def.hookLine, w.x - w.side * 90, 110, w.x - w.side * 30, 104)
+    }
+  }
+
   // ---------- UI ----------
   const toolsEl = $('tools')
   const pocketEl = $('pocket')
+  const patienceEl = $('patience')
   const actEl = $('act')
 
   function ui() {
@@ -294,12 +476,16 @@ export function startGame(cfg) {
       ui()
     })
     renderPocket(pocketEl, { st, sel, name }, invClick)
+    renderPatience(patienceEl, Math.max(0, hintsLeft()), HINTS_PER_INCIDENT)
+    $('incident').textContent = inc().title
+    $('loc').textContent = scene().name
     actionLine()
   }
 
   function actionLine() {
     const going = hover && hover.exit && verb !== 'inspect' && !sel
-    renderAction(actEl, going ? 'Go to' : verbLabel(verb, sel, name), hover ? hover.name : '…')
+    const label = hover && hover.synyta ? 'Summon' : going ? 'Go to' : verbLabel(verb, sel, name)
+    renderAction(actEl, label, hover ? hover.name : '…')
   }
 
   // ---------- input ----------
@@ -328,7 +514,7 @@ export function startGame(cfg) {
   cv.addEventListener('click', (e) => {
     if (ended) return
     if (dlg.cur) return dlg.next()
-    if (dlg.open) return
+    if (dlg.open || (cameo && cameo.def.blocking)) return
     const m = pos(e)
     const o = hitAt(m.x, m.y)
     hover = o
@@ -356,7 +542,13 @@ export function startGame(cfg) {
   }
 
   const endEl = $('end')
-  function showEnd() {
+  function showEnd(kind = 'normal') {
+    const I = inc()
+    const e = I.endings[kind] || I.endings.normal
+    $('endStamp').textContent = e.stamp
+    $('endTitle').textContent = e.title
+    $('endText').textContent = e.text
+    $('endNext').textContent = I.next
     ended = true
     endEl.hidden = false
     ab.stop(false)
@@ -368,15 +560,17 @@ export function startGame(cfg) {
 
   function newGame() {
     clearGame()
-    st = newState()
+    st = normalize(newState())
     verb = 'inspect'
     sel = null
     ended = false
     endEl.hidden = true
+    syn = { phase: null, t0: 0 }
+    cameo = null
+    pendingCameo = null
     dlg.reset()
     ab.reset()
     placePlayer(scene(), 'start')
-    $('loc').textContent = scene().name
     ui()
     intro(g)
   }
@@ -425,6 +619,10 @@ export function startGame(cfg) {
 
   function speakerAnchor(who, s) {
     if (who === 'Inspector') return [...headOf(player, s), '#ffffff']
+    if (who === 'Synyta') {
+      const w = webInfo(scene())
+      return [w.x - w.side * 200, 150, SY.color]
+    }
     for (const o of visible()) {
       const v = o.voice
       if (!o.speak) continue
@@ -452,10 +650,15 @@ export function startGame(cfg) {
       ctx.scale(1, -1)
     }
     sc.draw(d, now, g, dt)
+    drawWeb(d, sc)
     const sprites = sc.sprites ? sc.sprites(d, now, g) : []
     sprites.push({ y: player.y, draw: () => drawPlayer(d, player, depthScale(sc, player.y)) })
     sprites.sort((a, b) => a.y - b.y).forEach((sp) => sp.draw())
     if (sc.front) sc.front(d, now, g)
+    drawCameo(now)
+    if (sc.peas) drawPeas(d, peas, dt, now)
+    const sy = synY(now)
+    if (sy !== null) drawSynyta(d, webInfo(sc).x, sy, dlg.cur && dlg.cur.who === 'Synyta')
     if (ab.mut === 'eyes') for (const p of sc.eyes || []) d.eye(p[0], p[1], 9)
     drawFx(now)
     if (hover && !dlg.busy && !ended) {
@@ -493,6 +696,7 @@ export function startGame(cfg) {
       ctx.fillStyle = `rgba(20,10,30,${(fadeUntil - now) / 450})`
       ctx.fillRect(0, 0, W, H)
     }
+    checkCameos(now)
     ab.update(now, ended)
     requestAnimationFrame(frame)
   }
@@ -500,15 +704,13 @@ export function startGame(cfg) {
   // ---------- boot ----------
   const saved = loadGame()
   if (saved && saved.v === SAVE_VERSION && saved.st && scenes[saved.st.scene]) {
-    st = saved.st
+    st = normalize(saved.st)
     player.x = saved.px
     player.y = saved.py
-    $('loc').textContent = scene().name
     ui()
     dlg.say(welcomeBack)
   } else {
     placePlayer(scene(), 'start')
-    $('loc').textContent = scene().name
     ui()
     intro(g)
   }

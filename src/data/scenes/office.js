@@ -20,6 +20,8 @@ export default {
     [8, 532],
   ],
   depth: [430, 530, 0.92, 1.08],
+  web: 'tr',
+  cameoSpot: [560, 482],
   entries: { start: [440, 488], valley: [897, 470] },
   eyes: [
     [628, 330],
