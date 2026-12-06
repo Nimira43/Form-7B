@@ -66,7 +66,10 @@ const NIGEL = {
     {
       text: 'Goodbye.',
       end: true,
-      lines: [['Nigel', 'Farewell! Remember: when in doubt, shout at it in Latin.']],
+      lines: (g) => [
+        ['Nigel', 'Farewell! Remember: when in doubt, shout at it in Latin.'],
+        () => g.learn('latin'),
+      ],
     },
   ],
 }
@@ -179,6 +182,7 @@ export default {
   ],
   depth: [415, 530, 0.8, 1.05],
   web: 'tl',
+  music: 'valley',
   cameoSpot: [320, 490],
   peas: true,
   entries: { start: [120, 470], office: [110, 470] },
@@ -336,11 +340,12 @@ export default {
               'Cloud',
               "Can't stop, Inspector. Rain quota. Up is the new down, they said at the briefing.",
             ])
-          if (!f.calm)
-            return g.say([
-              'Cloud',
-              "DENIED? I filed in triplicate. I'm not raining another drop. Not one.",
-            ])
+          if (!f.calm) {
+            return g.say(
+              ['Cloud', "DENIED? I filed in triplicate. I'm not raining another drop. Not one."],
+              () => g.learn('triplicate'),
+            )
+          }
           g.say([
             'Cloud',
             "I'm raining DOWN, as signposted. If it's wrong, take it up with the sign.",

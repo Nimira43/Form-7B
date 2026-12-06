@@ -48,6 +48,26 @@ export function renderPatience(el, left, total) {
     <p class="tip">${left ? 'She lives in a corner cobweb. Click it if you dare.' : 'She is no longer taking calls this incident.'}</p>`
 }
 
+export function renderRetorts(el, ids, RETORTS) {
+  const learned = ids.filter((id) => RETORTS[id])
+  el.innerHTML = '<span class="lbl">Comebacks (for arguments)</span>'
+  if (!learned.length) {
+    const p = document.createElement('p')
+    p.className = 'tip'
+    p.textContent = 'None yet. People keep saying useful things. Listen.'
+    el.appendChild(p)
+    return
+  }
+  const ul = document.createElement('ul')
+  ul.className = 'retorts'
+  for (const id of learned) {
+    const li = document.createElement('li')
+    li.textContent = `"${RETORTS[id]}"`
+    ul.appendChild(li)
+  }
+  el.appendChild(ul)
+}
+
 export function verbLabel(verb, sel, name) {
   if (sel) return `Use ${name(sel)} with`
   if (verb.startsWith('stamp:')) return `Stamp ${verb.slice(6)} on`

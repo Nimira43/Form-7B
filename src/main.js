@@ -3,6 +3,7 @@ import { startGame } from './engine/game.js'
 import items from './data/items.js'
 import synyta from './data/synyta.js'
 import cameos from './data/cameos.js'
+import retorts from './data/retorts.js'
 import i4471 from './data/incidents/i4471.js'
 import i5502 from './data/incidents/i5502.js'
 import office from './data/scenes/office.js'
@@ -19,6 +20,7 @@ startGame({
   incidents: { 4471: i4471, 5502: i5502 },
   cameos,
   synyta,
+  retorts,
   newState: () => ({
     scene: 'office',
     incident: '4471',

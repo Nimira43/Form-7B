@@ -23,7 +23,19 @@ export default {
         return "That sandwich in the spectacles has a stamp you need. Talk to him and ask nicely. It won't work, but ask."
       }
       if (!g.has('newspaper')) {
-        return "Bribes won't work on him; he just wants more. You need dirt. The newsstand gives away Yesterday's News. Take a copy and read the front page."
+        if (!f.c_doubt) {
+          const r = g.st.retorts || []
+          const missing = [
+            !r.includes('noWrong') && 'the lightbulb',
+            !r.includes('inside') && 'the door',
+            !r.includes('beanie') && 'that sad old inspector in the skip',
+          ].filter(Boolean)
+          if (missing.length) {
+            return `You need dirt on him, and the dirt is in Yesterday's News. But Self-Doubt is squatting on the newspapers and you'll have to out-argue it. Get comebacks first: talk to ${missing.join(', ')}.`
+          }
+          return "You've got your comebacks. Take a newspaper and argue with Self-Doubt. Match each jab to the line that answers it. It's not hard. For most people."
+        }
+        return "Bribes won't work on him; he just wants more. You need dirt. Take a copy of Yesterday's News and read the front page."
       }
       return "Select Yesterday's News in your pocket and use it on the Professor. Blackmail. My favourite kind of paperwork."
     }

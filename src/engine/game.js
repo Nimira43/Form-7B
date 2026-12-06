@@ -13,10 +13,19 @@ import {
   headOf,
 } from './player.js'
 import { createAbsurdity } from './absurdity.js'
-import { sfx } from './audio.js'
+import { sfx, unlockAudio, playMusic, audioPrefs, audioReady, setPref } from './audio.js'
+import { createIntro } from './intro.js'
+import { debate } from './argument.js'
 import { saveGame, loadGame, clearGame } from './save.js'
 import { drawDebug } from './debug.js'
-import { renderTools, renderPocket, renderPatience, verbLabel, renderAction } from './ui.js'
+import {
+  renderTools,
+  renderPocket,
+  renderPatience,
+  renderRetorts,
+  verbLabel,
+  renderAction,
+} from './ui.js'
 import { webInfo, drawWeb, drawSynyta, drawHook } from './synyta.js'
 import { drawSatsuma } from './cameo.js'
 import { createPeas, drawPeas } from './peas.js'
@@ -27,7 +36,17 @@ const SAVE_VERSION = 1
 const HINTS_PER_INCIDENT = 3
 
 export function startGame(cfg) {
-  const { scenes, items, incidents, cameos = [], synyta: SY, newState, intro, welcomeBack } = cfg
+  const {
+    scenes,
+    items,
+    incidents,
+    cameos = [],
+    synyta: SY,
+    retorts: RETORTS = {},
+    newState,
+    intro,
+    welcomeBack,
+  } = cfg
   const $ = (id) => document.getElementById(id)
   const cv = $('cv')
   const d = createRenderer(cv)
@@ -36,6 +55,7 @@ export function startGame(cfg) {
   const normalize = (s) => {
     s.hints = s.hints || {}
     s.seen = s.seen || {}
+    s.retorts = s.retorts || []
     s.incident = s.incident || Object.keys(incidents)[0]
     if (cfg.normalize) cfg.normalize(s)
     return s
@@ -66,6 +86,8 @@ export function startGame(cfg) {
     button: $('complain'),
     onChange: (m, complaint) => {
       cv.style.filter = m === 'hue' ? 'hue-rotate(170deg) saturate(1.5)' : ''
+      if (m) sfx('mutation')
+      if (complaint) sfx('complaint')
       if (m === 'moon') {
         moon.x = d.raw.x > 0 ? d.raw.x : 480
         moon.y = 60
@@ -99,7 +121,10 @@ export function startGame(cfg) {
     choices: (list) => dlg.choices(list),
     has: (id) => st.inv.includes(id),
     give: (id) => {
-      if (!st.inv.includes(id)) st.inv.push(id)
+      if (!st.inv.includes(id)) {
+        st.inv.push(id)
+        sfx('jingle')
+      }
       ui()
     },
     drop: (id) => {
@@ -107,9 +132,22 @@ export function startGame(cfg) {
       ui()
     },
     addStamp: (s) => {
-      if (!st.stamps.includes(s)) st.stamps.push(s)
+      if (!st.stamps.includes(s)) {
+        st.stamps.push(s)
+        sfx('fanfare')
+      }
       ui()
     },
+    sfx: (kind, opts) => sfx(kind, opts),
+    // Overhearing a good line teaches the Inspector a comeback for arguments.
+    learn: (id) => {
+      if (!RETORTS[id] || st.retorts.includes(id)) return
+      st.retorts.push(id)
+      sfx('learn')
+      dlg.say(`New comeback learned: "${RETORTS[id]}"`)
+      ui()
+    },
+    debate: (def) => debate(g, def, RETORTS),
     travel: (id) => travel(id),
     rumble: () => {
       const now = performance.now()
@@ -144,6 +182,8 @@ export function startGame(cfg) {
     fadeUntil = performance.now() + 450
     hover = null
     syn = { phase: null, t0: 0 }
+    sfx('lift')
+    playMusic(sc.music)
     if (cameo && !cameo.def.blocking) cameo = null
     if (sc.onEnter) sc.onEnter(g, from)
     persist()
@@ -341,6 +381,7 @@ export function startGame(cfg) {
     }
     if (!lastGlitch && Math.random() < 0.14) {
       lastGlitch = true
+      sfx('glitch')
       return dlg.say(
         `You reach into the pocket dimension for the ${name(id).toLowerCase()} and pull out ${pick([
           'a portable Wednesday',
@@ -365,9 +406,10 @@ export function startGame(cfg) {
     if (syn.phase) return
     const I = inc()
     syn = { phase: 'down', t0: performance.now() }
+    sfx('synyta')
     let lines
     if (I.done(g)) lines = [['Synyta', pick(SY.done)]]
-    else if (hintsLeft() <= 0) lines = [['Synyta', pick(SY.refuse)]]
+    else if (hintsLeft() <= 0) lines = [['Synyta', pick(SY.refuse)], () => g.learn('diva')]
     else {
       st.hints[st.incident] = (st.hints[st.incident] || 0) + 1
       lines = [
@@ -405,6 +447,7 @@ export function startGame(cfg) {
   function startCameo(def, done) {
     const spot = scene().cameoSpot || [560, 480]
     cameo = { def, done, t0: performance.now(), tx: spot[0], gy: spot[1] }
+    if (def.who === 'satsuma') sfx('kazoo')
     st.seen[def.id] = true
     persist()
   }
@@ -466,6 +509,10 @@ export function startGame(cfg) {
     if (def.who === 'satsuma') drawSatsuma(d, x, y, talking, flail)
     if (talking) d.bubble(def.line, x, y - 120, x - 6, y - 72)
     if (hookTip !== null) {
+      if (!cameo.hooked) {
+        cameo.hooked = true
+        sfx('hook')
+      }
       drawSynyta(d, w.x, 120, true)
       drawHook(d, w.side, hookTip, y - 62)
       if (def.hookLine) d.bubble(def.hookLine, w.x - w.side * 90, 110, w.x - w.side * 30, 104)
@@ -486,6 +533,9 @@ export function startGame(cfg) {
     })
     renderPocket(pocketEl, { st, sel, name }, invClick)
     renderPatience(patienceEl, Math.max(0, hintsLeft()), HINTS_PER_INCIDENT)
+    renderRetorts($('retorts'), st.retorts, RETORTS)
+    $('sndBtn').textContent = `Sound: ${audioPrefs().sound ? 'on' : 'off'}`
+    $('musBtn').textContent = `Music: ${audioPrefs().music ? 'on' : 'off'}`
     $('incident').textContent = inc().title
     $('loc').textContent = scene().name
     actionLine()
@@ -521,6 +571,7 @@ export function startGame(cfg) {
     actionLine()
   })
   cv.addEventListener('click', (e) => {
+    if (introFilm.active) return introFilm.click()
     if (ended) return
     if (dlg.cur) return dlg.next()
     if (dlg.open || (cameo && cameo.def.blocking)) return
@@ -560,6 +611,7 @@ export function startGame(cfg) {
     $('endNext').textContent = I.next
     ended = true
     endEl.hidden = false
+    sfx('fanfare')
     ab.stop(false)
   }
   $('keep').onclick = () => {
@@ -581,7 +633,8 @@ export function startGame(cfg) {
     ab.reset()
     placePlayer(scene(), 'start')
     ui()
-    intro(g)
+    introMode = 'new'
+    introFilm.play()
   }
   $('again').onclick = newGame
 
@@ -646,6 +699,12 @@ export function startGame(cfg) {
   function frame(now) {
     const dt = Math.min(50, now - last)
     last = now
+    if (introFilm.active) {
+      d.begin(now)
+      introFilm.draw(now)
+      requestAnimationFrame(frame)
+      return
+    }
     const sc = scene()
     const s = depthScale(sc, player.y)
     updatePlayer(player, dt, s)
@@ -665,7 +724,12 @@ export function startGame(cfg) {
     sprites.sort((a, b) => a.y - b.y).forEach((sp) => sp.draw())
     if (sc.front) sc.front(d, now, g)
     drawCameo(now)
-    if (sc.peas) drawPeas(d, peas, dt, now)
+    if (sc.peas) {
+      drawPeas(d, peas, dt, now, {
+        showText: !audioReady() || !audioPrefs().sound,
+        onSqueal: (p) => sfx(p.chick ? 'ole' : 'weee', { pan: p.x / 480 - 1 }),
+      })
+    }
     const sy = synY(now)
     if (sy !== null) drawSynyta(d, webInfo(sc).x, sy, dlg.cur && dlg.cur.who === 'Synyta')
     if (ab.mut === 'eyes') for (const p of sc.eyes || []) d.eye(p[0], p[1], 9)
@@ -710,7 +774,43 @@ export function startGame(cfg) {
     requestAnimationFrame(frame)
   }
 
-  // ---------- boot ----------
+  // ---------- opening film, sound toggles, boot ----------
+  let introMode = 'new'
+  const introFilm = createIntro(d, {
+    sfx,
+    onStart: () => {
+      unlockAudio()
+      playMusic('office')
+    },
+    onDone: () => {
+      if (introMode === 'new') {
+        placePlayer(scene(), 'start')
+        ui()
+        intro(g)
+      }
+      playMusic(scene().music)
+    },
+  })
+  $('replayIntro').onclick = () => {
+    unlockAudio()
+    introMode = 'replay'
+    introFilm.play()
+    playMusic('office')
+    cv.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
+  document.addEventListener('pointerdown', () => {
+    unlockAudio()
+    if (!introFilm.active) playMusic(scene().music)
+  })
+  $('sndBtn').onclick = () => {
+    setPref('sound', !audioPrefs().sound)
+    ui()
+  }
+  $('musBtn').onclick = () => {
+    setPref('music', !audioPrefs().music)
+    ui()
+  }
+
   const saved = loadGame()
   if (saved && saved.v === SAVE_VERSION && saved.st && scenes[saved.st.scene]) {
     st = normalize(saved.st)
@@ -721,7 +821,7 @@ export function startGame(cfg) {
   } else {
     placePlayer(scene(), 'start')
     ui()
-    intro(g)
+    introFilm.showCover()
   }
   requestAnimationFrame(frame)
 

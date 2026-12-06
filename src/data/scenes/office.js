@@ -1,14 +1,107 @@
 // The Department of Impossible Administration: your desk, the hub.
 import { INK } from '../../engine/render.js'
 
-const COLIN = [
-  ["Hello. I'm Colin. Just a normal bloke.", 'Three colleagues quietly back away.'],
-  [
-    'Had a sandwich for lunch. A normal one. Not Professor Sandwich, obviously.',
-    'Nobody believes him.',
+// Colin's small talk changes as the game goes on. He stays normal throughout.
+const COLIN = {
+  start: [
+    ["Hello. I'm Colin. Just a normal bloke.", 'Three colleagues quietly back away.'],
+    [
+      'Had a sandwich for lunch. A normal one. Not Professor Sandwich, obviously.',
+      'Nobody believes him.',
+    ],
+    ['Weekend? Oh, normal. Went to the shops. Came back.', 'A security guard writes this down.'],
   ],
-  ['Weekend? Oh, normal. Went to the shops. Came back.', 'A security guard writes this down.'],
-]
+  after4471: [
+    [
+      'I heard you fixed the weather. I had normal weather all week. Coincidence.',
+      'Two people take notes.',
+    ],
+    [
+      'A fish dropped some paperwork on my desk. I filed it. Normally.',
+      'The fish is in the bin. It looks betrayed.',
+    ],
+    [
+      "I've taken up a hobby. Standing still. It's very normal.",
+      'He demonstrates. It is unsettlingly convincing.',
+    ],
+  ],
+  after5502: [
+    [
+      "I've never had an idea in my life. Normal people don't.",
+      'Somebody nods, approvingly and with fear.',
+    ],
+    [
+      "Someone left half a memory in the kitchen. I didn't touch it. I'm normal.",
+      'Nobody has asked him to explain.',
+    ],
+    [
+      'Is it true there are socks you can eat? Asking for a normal friend.',
+      'There is no normal friend.',
+    ],
+  ],
+}
+const colinSet = (f) => (f.c_solved ? COLIN.after5502 : f.solved ? COLIN.after4471 : COLIN.start)
+
+const cheated = (f) => !!(f.cheated || f.c_cheated)
+
+// The Committee speaks from its poster when you come back from a closed incident.
+const COMMITTEE = {
+  4471: {
+    normal: [
+      ['The Committee', 'THE COMMITTEE ACKNOWLEDGES THE RESOLUTION OF INCIDENT 4471.'],
+      [
+        'The Committee',
+        'THE COMMITTEE IS NOT IMPRESSED. THE COMMITTEE IS NEVER IMPRESSED. CARRY ON.',
+      ],
+      'The eyebrows on the poster lift by one millimetre. It is the highest honour the Department can bestow.',
+    ],
+    cheat: [
+      ['The Committee', 'THE COMMITTEE IS AWARE OF AN IRREGULARITY CONCERNING INCIDENT 4471.'],
+      [
+        'The Committee',
+        'SOMEBODY APPROVED AN INCIDENT REPORT. THE COMMITTEE IS NOT NAMING NAMES. IT WAS YOU.',
+      ],
+      'The eyebrows furrow so hard they very nearly become one eyebrow.',
+    ],
+  },
+  5502: {
+    normal: [
+      [
+        'The Committee',
+        'INCIDENT 5502 IS CLOSED. THE CITY OF FORGOTTEN IDEAS REPORTS THAT SOMETHING WAS FINISHED.',
+      ],
+      ['The Committee', 'THE COMMITTEE FINDS THIS DEEPLY SUSPICIOUS.'],
+      ['The Committee', 'REMINDER: THE HOLY FORM 7B REMAINS AT LARGE.'],
+    ],
+    cheat: [
+      [
+        'The Committee',
+        'THE COMMITTEE HAS RECEIVED A COMPLAINT FROM A FIRST-DRAFT INSPECTOR IN A SKIP.',
+      ],
+      ['The Committee', 'THE COMMITTEE WILL BE KEEPING ONE EYEBROW ON YOU.'],
+      ['The Committee', 'REMINDER: THE HOLY FORM 7B REMAINS AT LARGE. HONESTLY.'],
+    ],
+  },
+}
+
+function memos(f) {
+  const m = []
+  if (f.solved) {
+    m.push(
+      f.cheated
+        ? 'MEMO: Somebody APPROVED an incident report. Whoever it was: we know it was you.'
+        : 'MEMO: Well done on Incident 4471. Do not let it go to your head. Your head is a beanie.',
+    )
+  }
+  if (f.c_solved) {
+    m.push(
+      f.c_cheated
+        ? 'MEMO: The box of hints is to remain in the skip. This means you.'
+        : 'LOST: half a memory. If found, please forget.',
+    )
+  }
+  return m
+}
 
 export default {
   id: 'office',
@@ -21,8 +114,20 @@ export default {
   ],
   depth: [430, 530, 0.92, 1.08],
   web: 'tr',
+  music: 'office',
   cameoSpot: [560, 482],
   entries: { start: [440, 488], valley: [897, 470], city: [897, 470] },
+  onEnter(g) {
+    const f = g.st.f
+    if (f.solved && !f.ack4471) {
+      f.ack4471 = true
+      g.say(...COMMITTEE[4471][f.cheated ? 'cheat' : 'normal'])
+    }
+    if (f.c_solved && !f.ack5502) {
+      f.ack5502 = true
+      g.say(...COMMITTEE[5502][f.c_cheated ? 'cheat' : 'normal'])
+    }
+  },
   eyes: [
     [628, 330],
     [652, 330],
@@ -38,7 +143,12 @@ export default {
       r: [30, 40, 80, 100],
       at: [70, 458],
       on: {
-        inspect: 'Three Tuesdays at once. Payroll is furious. Wednesday has gone into hiding.',
+        inspect: (g) =>
+          g.look(
+            g.st.f.c_solved
+              ? 'Two Tuesdays and a Wednesday. Wednesday came out of hiding when the City finished something. Payroll is cautiously optimistic.'
+              : 'Three Tuesdays at once. Payroll is furious. Wednesday has gone into hiding.',
+          ),
         take: 'Removing a Tuesday needs a permit. And there are three of them.',
       },
     },
@@ -54,9 +164,12 @@ export default {
       on: {
         inspect: 'Colin. A perfectly normal human. Everyone watches him with deep suspicion.',
         talk: (g) => {
-          g.st.f.colin = ((g.st.f.colin || 0) + 1) % COLIN.length
-          const L = COLIN[g.st.f.colin]
-          g.say(['Colin', L[0]], L[1])
+          const set = colinSet(g.st.f)
+          g.st.f.colin = ((g.st.f.colin || 0) + 1) % set.length
+          const L = set[g.st.f.colin]
+          g.say(['Colin', L[0]], L[1], ['Colin', "I'm perfectly normal. Everyone says so."], () =>
+            g.learn('normal'),
+          )
         },
         tea: (g) =>
           g.say(
@@ -81,20 +194,36 @@ export default {
       r: [250, 70, 70, 90],
       at: [285, 458],
       on: {
-        inspect:
-          'A resignation letter. "Dear all, I quit. Lighting up nights for nothing. Regards, the Moon."',
+        inspect: (g) => {
+          const m = memos(g.st.f)
+          g.look(
+            'A resignation letter. "Dear all, I quit. Lighting up nights for nothing. Regards, the Moon."',
+          )
+          if (m.length) g.say(...m.map((x) => `Pinned beside it: ${x}`))
+        },
         take: "It's evidence. Of what, nobody knows.",
       },
     },
     {
       id: 'poster',
       name: 'Committee poster',
+      voice: 'The Committee',
+      speak: [440, 44],
+      color: '#ffd23f',
       r: [360, 60, 160, 130],
       at: [440, 458],
       on: {
         inspect:
           'THE COMMITTEE OF FLOATING EYEBROWS IS WATCHING. They approve all changes to reality. They are permanently furrowed.',
-        talk: 'The eyebrows rise very slightly. That is the most approval you will get this year.',
+        talk: (g) => {
+          const f = g.st.f
+          if (cheated(f)) return g.say('The eyebrows furrow at you, specifically. They remember.')
+          if (f.c_solved)
+            return g.say('The eyebrows rise a full millimetre. A Departmental record.')
+          g.say(
+            'The eyebrows rise very slightly. That is the most approval you will get this year.',
+          )
+        },
         stamp: {
           APPROVED:
             "You approve the Committee. The eyebrows lower in disgust. Nobody approves the Committee. That's their job.",
@@ -108,8 +237,12 @@ export default {
       r: [270, 320, 290, 110],
       at: [420, 458],
       on: {
-        inspect:
-          'My desk. JUNIOR REALITY INSPECTOR. The drawers hold three paperclips and a sense of foreboding.',
+        inspect: (g) =>
+          g.look(
+            g.has('form7a')
+              ? 'My desk. JUNIOR REALITY INSPECTOR. Form 7A is framed on the wall above it. Not Form 7B. Never Form 7B.'
+              : 'My desk. JUNIOR REALITY INSPECTOR. The drawers hold three paperclips and a sense of foreboding.',
+          ),
       },
     },
     {
@@ -295,7 +428,18 @@ export default {
     // calendar
     d.piv(70, 40, d.wob(1.3, 0.05), () => {
       d.cut(d.R(-40, 0, 80, 100), '#fff7e0')
-      for (let i = 0; i < 3; i++) d.txt('TUESDAY', 0, 26 + i * 24, 13, '#c21d2a')
+      const days = g.st.f.c_solved
+        ? ['TUESDAY', 'TUESDAY', 'WEDNESDAY']
+        : ['TUESDAY', 'TUESDAY', 'TUESDAY']
+      days.forEach((day, i) =>
+        d.txt(
+          day,
+          0,
+          26 + i * 24,
+          day === 'WEDNESDAY' ? 11 : 13,
+          day === 'WEDNESDAY' ? '#14837a' : '#c21d2a',
+        ),
+      )
     })
 
     // Colin, peering over his partition
@@ -319,6 +463,22 @@ export default {
       for (let i = 0; i < 4; i++) ctx.fillRect(-15, -4 + i * 7, 30, 2)
       d.txt('· the Moon', 0, 22, 9, INK)
     })
+    memos(f).forEach((_, i) => {
+      d.piv(262 + i * 46, 150 + i * 4, -0.2 + i * 0.35 + d.wob(2, 0.04, i), () => {
+        d.cut(d.R(-14, -12, 28, 24), i ? '#ffd8e6' : '#fff3a8', 1.5)
+        d.txt('MEMO', 0, -4, 7, '#c21d2a')
+        ctx.fillStyle = '#999'
+        ctx.fillRect(-9, 2, 18, 1.5)
+        ctx.fillRect(-9, 6, 14, 1.5)
+      })
+    })
+    // Form 7A, framed, once you have it
+    if (g.has('form7a')) {
+      d.cut(d.R(286, 196, 52, 62), '#c9a24a', 3)
+      d.cut(d.R(294, 204, 36, 46), '#ffffff', 2)
+      d.txt('FORM', 312, 220, 9, INK)
+      d.txt('7A', 312, 236, 14, '#c21d2a', 'Abril Fatface')
+    }
 
     // Committee poster with floating eyebrows
     d.cut(d.R(360, 60, 160, 130), '#f7f0dc')
@@ -327,18 +487,27 @@ export default {
     ctx.lineCap = 'round'
     ctx.lineWidth = 7
     ctx.strokeStyle = INK
+    const angry = cheated(f)
+    const lift = !angry && f.solved ? -6 : 0
+    if (angry) ctx.strokeStyle = '#8b1a1a'
     for (let i = 0; i < 3; i++) {
       const ex = 395 + i * 45
-      const ey = 128 + Math.sin(d.T * 2 + i) * 9
+      const ey = 128 + lift + Math.sin(d.T * (angry ? 5 : 2) + i) * (angry ? 3 : 9)
       ctx.beginPath()
-      ctx.moveTo(ex - 14, ey)
-      ctx.quadraticCurveTo(ex - 7, ey - 9, ex, ey - 2)
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(ex + 4, ey - 2)
-      ctx.quadraticCurveTo(ex + 11, ey - 9, ex + 18, ey)
+      if (angry) {
+        ctx.moveTo(ex - 14, ey - 7)
+        ctx.lineTo(ex, ey + 2)
+        ctx.moveTo(ex + 4, ey + 2)
+        ctx.lineTo(ex + 18, ey - 7)
+      } else {
+        ctx.moveTo(ex - 14, ey)
+        ctx.quadraticCurveTo(ex - 7, ey - 9, ex, ey - 2)
+        ctx.moveTo(ex + 4, ey - 2)
+        ctx.quadraticCurveTo(ex + 11, ey - 9, ex + 18, ey)
+      }
       ctx.stroke()
     }
+    ctx.strokeStyle = INK
 
     // desk
     d.cut(d.R(285, 330, 18, 100), '#6b3a1a')

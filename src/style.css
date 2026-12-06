@@ -383,6 +383,34 @@ details ol {
   font-size: 18px;
 }
 
+.toggles {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tog,
+.replay {
+  flex: 1;
+  background: transparent;
+  border: 2px dashed var(--line);
+  padding: 6px 10px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.replay {
+  margin-top: 10px;
+  flex: none;
+}
+.retorts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  width: 100%;
+}
+.retorts li + li {
+  margin-top: 4px;
+}
+
 @media (max-width: 860px) {
   .app {
     grid-template-columns: minmax(0, 1fr);
@@ -403,6 +431,10 @@ details ol {
   .newgame {
     width: auto;
     margin-left: auto;
+  }
+  .toggles {
+    width: 100%;
+    margin-top: 0;
   }
 }
 @media (max-width: 600px) {

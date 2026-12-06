@@ -1,4 +1,6 @@
-// Ping pong peas. They play no part in anything. They just fly about going "Weeeeeeeeeee".
+// Ping pong peas. They play no part in anything. They just fly about squealing.
+// Each one squeals now and then (a synthesised slide whistle; the chickpea sings "o-LÉÉÉ").
+// The words are only drawn when sound is off.
 // Turn them on for a scene with `peas: true`.
 import { INK, W, H } from './render.js'
 
@@ -11,10 +13,11 @@ export function createPeas(n = 6) {
     ph: i * 1.7,
     // the first one is the hero: a Spanish chickpea, a charmer
     chick: i === 0,
+    next: performance.now() + 2000 + i * 1900 + Math.random() * 3000,
   }))
 }
 
-export function drawPeas(d, peas, dt, now) {
+export function drawPeas(d, peas, dt, now, { showText = true, onSqueal } = {}) {
   const { ctx } = d
   for (const p of peas) {
     p.x += p.vx * dt
@@ -61,7 +64,14 @@ export function drawPeas(d, peas, dt, now) {
       ctx.fill()
     }
 
-    if (Math.floor(now / 2200 + p.ph) % 3 === 0) {
+    let squealing = now - (p.last || -1e9) < 1200
+    if (now > p.next) {
+      p.last = now
+      p.next = now + (p.chick ? 9000 : 7000) + Math.random() * 7000
+      squealing = true
+      if (onSqueal) onSqueal(p)
+    }
+    if (showText && squealing) {
       ctx.save()
       ctx.font = "15px 'Special Elite', serif"
       ctx.textAlign = p.vx > 0 ? 'right' : 'left'

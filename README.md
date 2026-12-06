@@ -124,5 +124,3 @@ state shape changes in a way old saves can't handle.
 
 Each new incident is a file in `data/incidents/` with `title`, `next`, `done(g)`, `hint(g)`,
 `fourthWall(g)`, `cheat(g)` and `endings`, registered in `main.js`.
-
-

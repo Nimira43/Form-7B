@@ -126,8 +126,64 @@ function bribe(g, what) {
   )
 }
 
+// Self-Doubt sits on the newspapers. Out-argue it with comebacks overheard in the City.
+const DOUBT = {
+  who: 'Self-Doubt',
+  intro: [
+    ['Self-Doubt', "Oh. You want a newspaper? Are you sure? Really sure? Let's talk about it."],
+  ],
+  jabs: [
+    {
+      line: "What if it's the wrong newspaper? What if ALL newspapers are wrong?",
+      answer: 'noWrong',
+      hit: "No wrong ideas? But that's... that's annoyingly positive.",
+    },
+    {
+      line: "Everyone will laugh at you. You're a stick of celery in a hat.",
+      answer: 'beanie',
+      hit: 'It... it is a very nice beanie. Ugh.',
+    },
+    {
+      line: "You'll never finish anything. Nobody here ever does.",
+      answer: 'inside',
+      hit: 'Round the INSIDE? Nobody ever goes round the inside!',
+    },
+  ],
+  mock: [
+    "Is that it? I've had more confidence from a damp biscuit.",
+    'Hmm. Are you sure that is what you meant to say?',
+    "Even you don't believe that.",
+  ],
+  win: (g) => {
+    g.st.f.c_doubt = true
+    g.say(
+      'Self-Doubt shrinks to the size of a pea, mutters "fine", and drifts off to bother someone else.',
+      () => {
+        g.give('newspaper')
+        g.say("You take a copy of Yesterday's News. The front page has a photograph on it.")
+      },
+    )
+  },
+  lose: (g, score, total) => {
+    g.say(`Self-Doubt wins the argument, ${total - score} to ${score}. It looks slightly bigger.`, [
+      'Inspector',
+      'I need better comebacks. People round here keep saying useful things. I should listen.',
+    ])
+  },
+}
+const DOUBT_MISSES = {
+  latin: "Carpe... diem? That's not an argument, that's a fish.",
+  normal: "Normal? You're a VEGETABLE.",
+  diva: "Stealing a spider's lines? Bold. Wrong, but bold.",
+  triplicate: 'Three copies of a bad answer is still a bad answer.',
+}
+DOUBT.jabs.forEach((j) => {
+  j.miss = DOUBT_MISSES
+})
+
 function solve(g) {
   g.st.f.c_solved = true
+  g.sfx('creak')
   g.say(
     'The reversibility leaps off your stamp onto the door. The door turns itself inside out, so the inside is now facing you, and it swings open.',
     ['Door', "Oh. Well. That's never happened before."],
@@ -258,6 +314,7 @@ export default {
   ],
   depth: [440, 530, 0.9, 1.05],
   web: 'tl',
+  music: 'city',
   cameoSpot: [480, 486],
   entries: { start: [120, 482], office: [120, 482] },
   eyes: [
@@ -307,8 +364,34 @@ export default {
             return g.look('I already have one. Reading two copies would be remembering.')
           if (g.st.stamps.includes('TRANSFERRED'))
             return g.look("I don't need yesterday's news any more. Nobody does.")
+          if (!g.st.f.c_doubt) return g.debate(DOUBT)
           g.give('newspaper')
           g.say("You take a copy of Yesterday's News. The front page has a photograph on it.")
+        },
+      },
+    },
+    {
+      id: 'doubt',
+      name: 'Self-Doubt',
+      voice: 'Self-Doubt',
+      speak: [170, 250],
+      color: '#c9c9d6',
+      vis: (g) => !g.st.f.c_doubt && !g.st.stamps.includes('TRANSFERRED'),
+      r: [138, 270, 64, 56],
+      at: [170, 458],
+      on: {
+        inspect:
+          "Self-Doubt. A small grey cloud of uncertainty sitting on the newspapers. It keeps asking if I'm sure.",
+        talk: (g) => g.debate(DOUBT),
+        take: (g) => g.debate(DOUBT),
+        tea: (g) => g.say(['Self-Doubt', "Tea? Is it the right tea? What if it isn't?"]),
+        stamp: {
+          DENIED: (g) =>
+            g.say('You stamp Self-Doubt DENIED.', [
+              'Self-Doubt',
+              "Are you sure you're allowed to do that?",
+            ]),
+          APPROVED: (g) => g.say(['Self-Doubt', "Approved? Me? Oh no. Now I'm doubting that too."]),
         },
       },
     },
@@ -328,7 +411,14 @@ export default {
               ? 'A lightbulb, dim. It has given its glow away and seems at peace with it.'
               : 'A Lightbulb Moment. It had a brilliant idea once, then forgot what it was. Still glowing about it.',
           ),
-        talk: (g) => g.say(['Lightbulb', g.st.f.c_glow ? '...ding?' : 'Ding! ...No. Gone again.']),
+        talk: (g) => {
+          g.sfx('ding')
+          g.say(
+            ['Lightbulb', g.st.f.c_glow ? '...ding?' : 'Ding! ...No. Gone again.'],
+            ['Lightbulb', 'Never mind. There are no wrong ideas. Only forgotten ones.'],
+            () => g.learn('noWrong'),
+          )
+        },
         take: "It's attached to the moment. You can't take a moment.",
         stamp: {
           TRANSFERRED: T({
@@ -399,14 +489,19 @@ export default {
           )
         },
         talk: (g) =>
-          g.say([
-            'Door',
-            g.st.f.c_solved
-              ? "I'm open. Inside out, but open. Don't make a thing of it."
-              : g.st.f.c_cave && g.st.f.c_socks
-                ? 'Two thoughts finished! Lovely. Now come round the inside. Nobody ever comes round the inside.'
-                : 'Finish two thoughts and I will consider it. Then come round the inside. Nobody ever comes round the inside.',
-          ]),
+          g.say(
+            [
+              'Door',
+              g.st.f.c_solved
+                ? "I'm open. Inside out, but open. Don't make a thing of it."
+                : g.st.f.c_cave && g.st.f.c_socks
+                  ? 'Two thoughts finished! Lovely. Now come round the inside. Nobody ever comes round the inside.'
+                  : 'Finish two thoughts and I will consider it. Then come round the inside. Nobody ever comes round the inside.',
+            ],
+            ['Inspector', "Then I'll come round the inside."],
+            ['Door', 'Ha! Good luck with that.'],
+            () => g.learn('inside'),
+          ),
         take: "It's a door. If I take it, where would it open?",
         stamp: {
           TRANSFERRED: T({
@@ -553,6 +648,8 @@ export default {
             ['Old Inspector', 'I had a suit. And legs that were legs.'],
             ['Inspector', "I've got a beanie."],
             ['Old Inspector', '...It is a nice beanie.'],
+            ['Inspector', 'Ah, but it is a very nice beanie.'],
+            () => g.learn('beanie'),
           ),
         take: "He'd hate it in my pocket. He's used to having a whole game to himself.",
         tea: (g) =>
@@ -701,6 +798,31 @@ export default {
       d.cut(d.R(118 + i * 21, 300, 21, 30), i % 2 ? '#ffffff' : '#d6202a', 2)
     d.txt("YESTERDAY'S", 170, 350, 12, '#fff3c4', 'Abril Fatface')
     d.txt('NEWS', 170, 366, 12, '#fff3c4', 'Abril Fatface')
+    if (!f.c_doubt && !g.st.stamps.includes('TRANSFERRED')) {
+      d.piv(170, 300, d.wob(2.5, 0.08), () => {
+        d.cut(
+          d.B([
+            [-16, 4, 14],
+            [0, -6, 17],
+            [16, 4, 13],
+          ]),
+          '#a7a7b8',
+        )
+        d.eye(-6, -2, 4.5)
+        d.eye(7, -2, 4.5)
+        ctx.strokeStyle = INK
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.moveTo(-12, -12)
+        ctx.lineTo(-3, -9)
+        ctx.moveTo(13, -12)
+        ctx.lineTo(4, -9)
+        ctx.moveTo(-5, 11)
+        ctx.quadraticCurveTo(0, 7, 5, 11)
+        ctx.stroke()
+        d.txt('?', 22, -20, 16, '#ffffff', 'Abril Fatface')
+      })
+    }
     d.piv(170, 400, d.wob(4, 0.12), () => {
       d.cut(d.R(-26, -14, 52, 30), '#f2efe6', 2)
       ctx.fillStyle = '#888'

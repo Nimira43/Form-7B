@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/TheFavicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Special+Elite&display=swap"
       rel="stylesheet"
     />
+    <link rel="icon" href="/TheFavicon.png">
     <title>Form 7B</title>
   </head>
   <body>
@@ -21,6 +21,10 @@
           <span id="loc">Department of Impossible Administration</span>
         </p>
         <button id="newgame" class="newgame" type="button">New game</button>
+        <div class="toggles">
+          <button id="sndBtn" class="tog" type="button">Sound: on</button>
+          <button id="musBtn" class="tog" type="button">Music: on</button>
+        </div>
       </header>
 
       <main class="game panel" aria-label="Game">
@@ -59,6 +63,7 @@
         <div class="tray" id="tools"><span class="lbl">Department-issue tools</span></div>
         <div class="tray" id="pocket"><span class="lbl">Pocket dimension (unreliable)</span></div>
         <div class="tray patience" id="patience"></div>
+        <div class="tray" id="retorts"></div>
       </aside>
     </div>
 
@@ -73,9 +78,13 @@
               Click a pocket item to use it on something. With Inspect or a stamp selected, clicking
               an item inspects or stamps it.
             </li>
+            <li>
+              Some arguments can only be won with comebacks you've overheard. Listen to people.
+            </li>
             <li>Progress saves automatically in this browser.</li>
           </ul>
           <p class="small">Press the backtick key (`) for the debug overlay.</p>
+          <button id="replayIntro" class="replay" type="button">Watch the opening again</button>
         </div>
         <div class="teaser">
           <h2>Stuck?</h2>
