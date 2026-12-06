@@ -37,6 +37,7 @@ export function startGame(cfg) {
     s.hints = s.hints || {}
     s.seen = s.seen || {}
     s.incident = s.incident || Object.keys(incidents)[0]
+    if (cfg.normalize) cfg.normalize(s)
     return s
   }
 
@@ -167,6 +168,12 @@ export function startGame(cfg) {
       stamp: {
         APPROVED: (g) => g.look('I approve of myself. Somebody has to.'),
         DENIED: (g) => g.look('I deny myself. Nothing happens. Classic me.'),
+        TRANSFERRED: (g) =>
+          g.look(
+            g.st.f.c_hold
+              ? "Not on me, thanks. I'm a vegetable, not a filing system."
+              : "Transfer myself? Where to? I've only just got here.",
+          ),
       },
       item: {
         moustache: (g) =>
@@ -188,7 +195,8 @@ export function startGame(cfg) {
 
   // ---------- interaction ----------
   const rectOf = (o) => (typeof o.r === 'function' ? o.r() : o.r)
-  const visible = () => [...scene().objects.filter((o) => !o.vis || o.vis(g)), selfObj, webObj]
+  // Yourself has the lowest priority, so you never block what's behind you; the web the highest.
+  const visible = () => [selfObj, ...scene().objects.filter((o) => !o.vis || o.vis(g)), webObj]
   const the = (o) => o.the || 'the ' + o.name.toLowerCase()
 
   function hitAt(x, y) {
@@ -260,11 +268,12 @@ export function startGame(cfg) {
     if (v.startsWith('stamp:')) {
       stampFx(px, py, arg)
       if (!use(o, 'stamp', arg)) {
-        dlg.say(
-          arg === 'DENIED'
-            ? `You stamp ${the(o)} DENIED. It looks hurt, but stays exactly where it is.`
-            : `You stamp ${the(o)} ${arg}. It feels validated. Nothing else changes.`,
-        )
+        const STAMP_FALLBACK = {
+          DENIED: `You stamp ${the(o)} DENIED. It looks hurt, but stays exactly where it is.`,
+          APPROVED: `You stamp ${the(o)} APPROVED. It feels validated. Nothing else changes.`,
+          TRANSFERRED: `You stamp ${the(o)} TRANSFERRED. Nothing about it is worth moving anywhere.`,
+        }
+        dlg.say(STAMP_FALLBACK[arg] || `You stamp ${the(o)} ${arg}. Nothing much happens.`)
       }
       return after()
     }

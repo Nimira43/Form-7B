@@ -14,8 +14,15 @@ export default [
     line: 'Make American Great Again!',
     exit: 'walk',
   },
-  // Saved for the next incident:
-  // { id: 'satsuma-2', who: 'satsuma', scene: '...', when: ..., line: "This is a great game. It's got me in it.", exit: 'walk' },
+  // Turns up in one later zone, picked at random each new game (st.satsuma2).
+  {
+    id: 'satsuma-2',
+    who: 'satsuma',
+    scene: 'city',
+    when: (g) => g.st.satsuma2 === 'city',
+    line: "This is a great game. It's got me in it.",
+    exit: 'walk',
+  },
   {
     id: 'satsuma-3',
     who: 'satsuma',

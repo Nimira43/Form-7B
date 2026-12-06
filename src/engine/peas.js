@@ -9,6 +9,8 @@ export function createPeas(n = 6) {
     vx: (Math.random() < 0.5 ? -1 : 1) * (0.16 + Math.random() * 0.14),
     vy: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.12),
     ph: i * 1.7,
+    // the first one is the hero: a Spanish chickpea, a charmer
+    chick: i === 0,
   }))
 }
 
@@ -25,25 +27,51 @@ export function drawPeas(d, peas, dt, now) {
       p.vy *= -1
       p.y = Math.min(Math.max(p.y, 12), H - 12)
     }
-    d.cut(d.E(p.x, p.y, 9, 9), '#62d13d', 2)
-    ctx.fillStyle = INK
-    ctx.fillRect(p.x - 4, p.y - 3, 2.5, 2.5)
-    ctx.fillRect(p.x + 2, p.y - 3, 2.5, 2.5)
-    ctx.beginPath()
-    ctx.arc(p.x, p.y + 2, 2.5, 0, Math.PI)
-    ctx.fill()
+    if (p.chick) {
+      d.cut(d.E(p.x, p.y, 13, 12), '#e9c98f', 2)
+      ctx.strokeStyle = '#b8955c'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(p.x - 2, p.y - 11)
+      ctx.quadraticCurveTo(p.x + 5, p.y - 2, p.x - 1, p.y + 10)
+      ctx.stroke()
+      ctx.fillStyle = INK
+      ctx.fillRect(p.x - 6, p.y - 4, 3, 3)
+      ctx.fillRect(p.x + 3, p.y - 4, 3, 3)
+      // a dashing little moustache and a rose
+      ctx.lineWidth = 2
+      ctx.strokeStyle = INK
+      ctx.beginPath()
+      ctx.moveTo(p.x - 6, p.y + 2)
+      ctx.quadraticCurveTo(p.x, p.y - 1, p.x + 6, p.y + 2)
+      ctx.stroke()
+      ctx.strokeStyle = '#2f8a2f'
+      ctx.beginPath()
+      ctx.moveTo(p.x + 2, p.y + 5)
+      ctx.lineTo(p.x + 14, p.y + 9)
+      ctx.stroke()
+      d.cut(d.E(p.x + 15, p.y + 9, 4, 4), '#e8173a', 1.5)
+    } else {
+      d.cut(d.E(p.x, p.y, 9, 9), '#62d13d', 2)
+      ctx.fillStyle = INK
+      ctx.fillRect(p.x - 4, p.y - 3, 2.5, 2.5)
+      ctx.fillRect(p.x + 2, p.y - 3, 2.5, 2.5)
+      ctx.beginPath()
+      ctx.arc(p.x, p.y + 2, 2.5, 0, Math.PI)
+      ctx.fill()
+    }
 
     if (Math.floor(now / 2200 + p.ph) % 3 === 0) {
       ctx.save()
       ctx.font = "15px 'Special Elite', serif"
       ctx.textAlign = p.vx > 0 ? 'right' : 'left'
       ctx.textBaseline = 'middle'
-      const tx = p.x - Math.sign(p.vx) * 14
+      const tx = p.x - Math.sign(p.vx) * (p.chick ? 18 : 14)
       ctx.lineWidth = 4
       ctx.strokeStyle = INK
-      ctx.strokeText('Weeeeeeeeeee', tx, p.y)
-      ctx.fillStyle = '#c9ff9e'
-      ctx.fillText('Weeeeeeeeeee', tx, p.y)
+      ctx.strokeText(p.chick ? 'Oleeeeeeeeeeee' : 'Weeeeeeeeeee', tx, p.y)
+      ctx.fillStyle = p.chick ? '#ffc46b' : '#c9ff9e'
+      ctx.fillText(p.chick ? 'Oleeeeeeeeeeee' : 'Weeeeeeeeeee', tx, p.y)
       ctx.restore()
     }
   }

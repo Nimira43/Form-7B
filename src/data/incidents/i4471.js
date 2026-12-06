@@ -4,7 +4,7 @@
 export default {
   id: '4471',
   title: 'Incident 4471',
-  next: 'Next in the in-tray: The City of Forgotten Ideas (coming soon).',
+  next: 'A new report is waiting in your in-tray: the City of Forgotten Ideas.',
 
   done: (g) => !!g.st.f.solved,
 

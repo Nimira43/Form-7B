@@ -22,7 +22,7 @@ export default {
   depth: [430, 530, 0.92, 1.08],
   web: 'tr',
   cameoSpot: [560, 482],
-  entries: { start: [440, 488], valley: [897, 470] },
+  entries: { start: [440, 488], valley: [897, 470], city: [897, 470] },
   eyes: [
     [628, 330],
     [652, 330],
@@ -118,21 +118,41 @@ export default {
       r: [296, 284, 92, 40],
       at: [342, 458],
       on: {
-        inspect: (g) =>
-          g.look(
-            g.st.f.report
-              ? 'My in-tray. Empty, like a Tuesday. Any of them.'
-              : 'My in-tray. One incident report, marked URGENT, VERY URGENT and ALSO URGENT.',
-          ),
+        inspect: (g) => {
+          const f = g.st.f
+          if (!f.report || (f.solved && !f.c_report)) {
+            return g.look(
+              'My in-tray. One incident report, marked URGENT, VERY URGENT and ALSO URGENT.',
+            )
+          }
+          if (f.solved && !f.c_report) {
+            return g.look(
+              'Another one. Incident 5502, marked URGENT, VERY URGENT, ALSO URGENT and SEE PREVIOUS.',
+            )
+          }
+          g.look('My in-tray. Empty, like a Tuesday. Any of them.')
+        },
         take: (g) => {
-          if (g.st.f.report) return g.look('Empty. I checked underneath. Also empty.')
-          g.st.f.report = true
-          g.give('report')
-          g.say(
-            'You take Incident Report 4471: "Valley of Incorrect Weather. Rain falling upward."',
-            ['Inspector', 'Someone has to sort it out. Me, specifically.'],
-            'The lift goes sideways to anywhere. It may want to see the report.',
-          )
+          const f = g.st.f
+          if (!f.report) {
+            f.report = true
+            g.give('report')
+            return g.say(
+              'You take Incident Report 4471: "Valley of Incorrect Weather. Rain falling upward."',
+              ['Inspector', 'Someone has to sort it out. Me, specifically.'],
+              'The lift goes sideways to anywhere. It may want to see the report.',
+            )
+          }
+          if (f.solved && !f.c_report) {
+            f.c_report = true
+            g.st.incident = '5502'
+            g.give('report5502')
+            return g.say(
+              'You take Incident Report 5502: "City of Forgotten Ideas. Unfinished thoughts piling up in the streets. The Door of Unfinished Thoughts is jammed. Please finish something."',
+              ['Inspector', 'Finish something. In this Department. Ha.'],
+            )
+          }
+          g.look('Empty. I checked underneath. Also empty.')
         },
       },
     },
@@ -184,9 +204,11 @@ export default {
         talk: (g) =>
           g.say([
             'Stamp-O-Matic',
-            g.st.stamps.includes('DENIED')
-              ? 'YOU HAVE ALL AVAILABLE STAMPS. FURTHER STAMPS REQUIRE A SEQUEL.'
-              : 'STAMPS ISSUED ONLY ON RECEIPT OF FORM 12, DULY APPROVED. HAVE A STAMPTASTIC DAY.',
+            g.st.stamps.includes('TRANSFERRED')
+              ? 'YOU HAVE ALL AVAILABLE STAMPS. FURTHER STAMPS REQUIRE ANOTHER SEQUEL.'
+              : g.st.stamps.includes('DENIED')
+                ? 'THE NEXT STAMP IS IN THE CITY OF FORGOTTEN IDEAS. I FORGET WHO HAS IT.'
+                : 'STAMPS ISSUED ONLY ON RECEIPT OF FORM 12, DULY APPROVED. HAVE A STAMPTASTIC DAY.',
           ]),
         take: (g) =>
           g.say([
@@ -231,13 +253,22 @@ export default {
       r: [850, 150, 95, 290],
       at: [897, 456],
       go: (g) => {
-        if (!g.has('report')) {
+        const dests = []
+        if (g.has('report')) dests.push(['Valley of Incorrect Weather', () => g.travel('valley')])
+        if (g.has('report5502')) dests.push(['City of Forgotten Ideas', () => g.travel('city')])
+        if (!dests.length) {
           return g.say([
             'Lift',
             'DESTINATION? ... NO INCIDENT REPORT, NO DESTINATION. SIDEWAYS IS A PRIVILEGE.',
           ])
         }
-        g.travel('valley')
+        if (dests.length === 1) return dests[0][1]()
+        g.say(['Lift', 'DESTINATION? PLEASE STATE YOUR SIDEWAYS.'], () =>
+          g.choices([
+            ...dests,
+            ['Stay here', () => g.say(['Lift', 'VERY WELL. GOING NOWHERE. SIDEWAYS.'])],
+          ]),
+        )
       },
       on: {
         inspect:

@@ -125,9 +125,4 @@ state shape changes in a way old saves can't handle.
 Each new incident is a file in `data/incidents/` with `title`, `next`, `done(g)`, `hint(g)`,
 `fourthWall(g)`, `cheat(g)` and `endings`, registered in `main.js`.
 
-## Next up
 
-- Zone 2: the City of Forgotten Ideas, with a third stamp
-- The Argument System (insult-swordfighting-style debates)
-- Procedural NPC and form generators
-- Real art to replace the placeholder cut-outs

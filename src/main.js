@@ -4,13 +4,19 @@ import items from './data/items.js'
 import synyta from './data/synyta.js'
 import cameos from './data/cameos.js'
 import i4471 from './data/incidents/i4471.js'
+import i5502 from './data/incidents/i5502.js'
 import office from './data/scenes/office.js'
 import valley from './data/scenes/valley.js'
+import city from './data/scenes/city.js'
+
+// The satsuma's second line lands in one later zone, picked at random each new game.
+const SATSUMA_ZONES = ['city', 'ocean', 'mount']
+const pickZone = () => SATSUMA_ZONES[Math.floor(Math.random() * SATSUMA_ZONES.length)]
 
 startGame({
-  scenes: { office, valley },
+  scenes: { office, valley, city },
   items,
-  incidents: { 4471: i4471 },
+  incidents: { 4471: i4471, 5502: i5502 },
   cameos,
   synyta,
   newState: () => ({
@@ -22,7 +28,11 @@ startGame({
     f: {},
     hints: {},
     seen: {},
+    satsuma2: pickZone(),
   }),
+  normalize: (s) => {
+    s.satsuma2 = s.satsuma2 || pickZone()
+  },
   intro: (g) =>
     g.say(
       'You are a Junior Reality Inspector at the Department of Impossible Administration. You are also a stick of celery. Nobody has mentioned it.',

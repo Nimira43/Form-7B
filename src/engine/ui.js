@@ -27,7 +27,9 @@ export function renderTools(el, { st, verb, sel }, onPick) {
     el.appendChild(btn('v', label, verb === v && !sel, () => onPick(v)))
   }
   for (const s of st.stamps) {
-    el.appendChild(btn('st', s, verb === 'stamp:' + s && !sel, () => onPick('stamp:' + s)))
+    const note = st.stampNotes && st.stampNotes[s]
+    const label = note ? `${s} (${note})` : s
+    el.appendChild(btn('st', label, verb === 'stamp:' + s && !sel, () => onPick('stamp:' + s)))
   }
 }
 

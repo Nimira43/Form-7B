@@ -54,4 +54,24 @@ export default {
     d: () =>
       "Form 7A. Not to be confused with Form 7B. Nobody has ever seen Form 7B. Some say it doesn't exist. Others say it's in the City of Forgotten Ideas.",
   },
+  report5502: {
+    n: () => 'Incident Report 5502',
+    d: () =>
+      '"City of Forgotten Ideas. Unfinished thoughts piling up in the streets. The Door of Unfinished Thoughts is jammed. Please finish something."',
+    stamp: {
+      APPROVED: (g) =>
+        g.look(
+          "Approving my own report again? They've closed that loophole. There's a memo. I approved it.",
+        ),
+    },
+  },
+  newspaper: {
+    n: () => "Yesterday's News",
+    d: () =>
+      'Front page: "PROFESSOR SANDWICH: OPEN ABOUT NOTHING." The photograph shows a famous inventor without his top slice. Scandalous, for a sandwich.',
+  },
+  memory: {
+    n: () => 'Half a memory of Form 7B',
+    d: () => "Half a memory of Form 7B. Something to do with plumbing? And then... no. It's gone.",
+  },
 }
