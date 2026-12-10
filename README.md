@@ -1,5 +1,7 @@
 # Form 7B
 
+## by Nick Rabone
+
 A Monty Python-flavoured point-and-click adventure. You are a Junior Reality Inspector at the
 Department of Impossible Administration, armed with a clipboard, a rubber stamp, an unreliable
 pocket dimension and a union-issued emergency teapot.

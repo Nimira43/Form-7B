@@ -50,7 +50,7 @@ export function drawWeb(d, scene) {
   ctx.restore()
 }
 
-// Synyta: one big round black body, huge eyes with red irises,
+// Synyta as Nick drew her: one big round black body, huge eyes with red irises,
 // long lashes, glossy red lips and eight long wiggly legs.
 export function drawSynyta(d, x, y, talking) {
   const { ctx } = d

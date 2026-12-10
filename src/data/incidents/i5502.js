@@ -7,7 +7,7 @@ const WHERE = { glow: 'the lightbulb', flavour: 'the bananas', reverse: 'the man
 export default {
   id: '5502',
   title: 'Incident 5502',
-  next: 'Next in the in-tray: the Ocean of Administrative Forms (coming soon).',
+  next: 'A new report is waiting in your in-tray: the Ocean of Administrative Forms.',
 
   done: (g) => !!g.st.f.c_solved,
 

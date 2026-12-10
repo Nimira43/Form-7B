@@ -17,4 +17,8 @@ export default {
   noWrong: 'There are no wrong ideas. Only forgotten ones.',
   beanie: 'Ah, but it is a very nice beanie.',
   inside: "Then I'll come round the inside.",
+
+  // Incident 6603
+  post: "It's in the post.",
+  pending: "It's not missing. It's pending.",
 }

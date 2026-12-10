@@ -74,4 +74,18 @@ export default {
     n: () => 'Half a memory of Form 7B',
     d: () => "Half a memory of Form 7B. Something to do with plumbing? And then... no. It's gone.",
   },
+  report6603: {
+    n: () => 'Incident Report 6603',
+    d: () =>
+      '"Ocean of Administrative Forms. A form that does not exist has been reported missing. Please find it." The paper is damp.',
+    stamp: {
+      APPROVED: (g) =>
+        g.look("Approving my own report? That loophole's closed. Also it's wet, and the ink runs."),
+    },
+  },
+  indexcard: {
+    n: () => 'Form 7B index card (pending)',
+    d: () =>
+      "The form that doesn't exist, now pending: the index card for Form 7B. CATEGORY: FACILITIES. The rest is smudged. It smells faintly of bleach.",
+  },
 }

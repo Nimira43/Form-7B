@@ -383,6 +383,12 @@ details ol {
   font-size: 18px;
 }
 
+.newgame.loaned {
+  border-style: dashed;
+  color: var(--soft);
+  cursor: default;
+}
+
 .toggles {
   display: flex;
   gap: 8px;

@@ -24,6 +24,14 @@ export default [
     exit: 'walk',
   },
   {
+    id: 'satsuma-2-ocean',
+    who: 'satsuma',
+    scene: 'ocean',
+    when: (g) => g.st.satsuma2 === 'ocean',
+    line: "This is a great game. It's got me in it.",
+    exit: 'walk',
+  },
+  {
     id: 'satsuma-3',
     who: 'satsuma',
     scene: 'valley',

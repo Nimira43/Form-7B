@@ -15,6 +15,7 @@ import {
 import { createAbsurdity } from './absurdity.js'
 import { sfx, unlockAudio, playMusic, audioPrefs, audioReady, setPref } from './audio.js'
 import { createIntro } from './intro.js'
+import { borrowButton } from './fourthwall.js'
 import { debate } from './argument.js'
 import { saveGame, loadGame, clearGame } from './save.js'
 import { drawDebug } from './debug.js'
@@ -114,6 +115,9 @@ export function startGame(cfg) {
     get st() {
       return st
     },
+    get player() {
+      return player
+    },
     anim,
     say: (...x) => dlg.say(...x),
     look: (t) => dlg.say(['Inspector', t]),
@@ -161,6 +165,24 @@ export function startGame(cfg) {
       else if (done) done()
     },
     cheat: () => inc().cheat(g),
+    // The celery climbs out of the game, takes the New Game button, and carries it into the scene.
+    borrowNewGame: (onAtSea) => {
+      stopPlayer(player)
+      anim.hidePlayer = true
+      borrowButton({
+        button: ngBtn,
+        canvas: cv,
+        player,
+        scale: depthScale(scene(), player.y),
+        sea: scene().buttonSea || [480, 330],
+        onAtSea,
+      })
+    },
+    returnNewGame: () => {
+      ngBtn.classList.remove('loaned')
+      ngBtn.textContent = 'New game'
+      anim.hidePlayer = false
+    },
     incident: () => inc(),
     end: (kind) => showEnd(kind),
     name,
@@ -574,7 +596,7 @@ export function startGame(cfg) {
     if (introFilm.active) return introFilm.click()
     if (ended) return
     if (dlg.cur) return dlg.next()
-    if (dlg.open || (cameo && cameo.def.blocking)) return
+    if (dlg.open || (cameo && cameo.def.blocking) || anim.block) return
     const m = pos(e)
     const o = hitAt(m.x, m.y)
     hover = o
@@ -641,6 +663,9 @@ export function startGame(cfg) {
   const ngBtn = $('newgame')
   let ngArmed = 0
   ngBtn.onclick = () => {
+    if (ngBtn.classList.contains('loaned')) return
+    // An incident can hijack the New Game button (the Ocean's fourth-wall cheat).
+    if (!ended && !dlg.busy && inc().newGameCheat && inc().newGameCheat(g)) return
     if (performance.now() < ngArmed) {
       ngArmed = 0
       ngBtn.textContent = 'New game'
@@ -708,6 +733,7 @@ export function startGame(cfg) {
     const sc = scene()
     const s = depthScale(sc, player.y)
     updatePlayer(player, dt, s)
+    if (sc.tick && !dlg.busy && !ended && !(cameo && cameo.def.blocking)) sc.tick(g, now)
     d.begin(now)
     const { ctx } = d
 
@@ -720,7 +746,9 @@ export function startGame(cfg) {
     sc.draw(d, now, g, dt)
     drawWeb(d, sc)
     const sprites = sc.sprites ? sc.sprites(d, now, g) : []
-    sprites.push({ y: player.y, draw: () => drawPlayer(d, player, depthScale(sc, player.y)) })
+    if (!anim.hidePlayer) {
+      sprites.push({ y: player.y, draw: () => drawPlayer(d, player, depthScale(sc, player.y)) })
+    }
     sprites.sort((a, b) => a.y - b.y).forEach((sp) => sp.draw())
     if (sc.front) sc.front(d, now, g)
     drawCameo(now)

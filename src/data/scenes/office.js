@@ -39,10 +39,31 @@ const COLIN = {
       'There is no normal friend.',
     ],
   ],
+  after6603: [
+    [
+      'Went to the seaside at the weekend. Normal sea. Water and everything.',
+      'Three people gasp at the idea of a sea made of water.',
+    ],
+    [
+      'A pelican tried to deliver me a parcel. I watched it the whole time. It never came. Normal.',
+      'Someone slowly slides a leaflet about patience across his desk.',
+    ],
+    [
+      "I don't eat carrots any more. They might be licensed.",
+      'For once, everyone agrees with Colin.',
+    ],
+  ],
 }
-const colinSet = (f) => (f.c_solved ? COLIN.after5502 : f.solved ? COLIN.after4471 : COLIN.start)
+const colinSet = (f) =>
+  f.o_solved
+    ? COLIN.after6603
+    : f.c_solved
+      ? COLIN.after5502
+      : f.solved
+        ? COLIN.after4471
+        : COLIN.start
 
-const cheated = (f) => !!(f.cheated || f.c_cheated)
+const cheated = (f) => !!(f.cheated || f.c_cheated || f.o_cheated)
 
 // The Committee speaks from its poster when you come back from a closed incident.
 const COMMITTEE = {
@@ -82,6 +103,30 @@ const COMMITTEE = {
       ['The Committee', 'REMINDER: THE HOLY FORM 7B REMAINS AT LARGE. HONESTLY.'],
     ],
   },
+  6603: {
+    normal: [
+      [
+        'The Committee',
+        'INCIDENT 6603 IS CLOSED. THE FORM THAT DOES NOT EXIST HAS BEEN LOCATED, PENDING.',
+      ],
+      [
+        'The Committee',
+        'THE COMMITTEE HAS ALSO RECEIVED A LICENCE APPLICATION FROM SOME CARROTS. THE COMMITTEE IS UNEASY.',
+      ],
+      [
+        'The Committee',
+        'THE INDEX CARD SAYS FACILITIES. THE COMMITTEE DOES NOT WISH TO DISCUSS FACILITIES.',
+      ],
+    ],
+    cheat: [
+      ['The Committee', 'THE NEW GAME BUTTON HAS BEEN RETURNED TO THE SIDEBAR. DAMP.'],
+      ['The Committee', 'THE COMMITTEE WILL BE INVOICING YOU FOR THE DRYING.'],
+      [
+        'The Committee',
+        'THE INDEX CARD SAYS FACILITIES. THE COMMITTEE DOES NOT WISH TO DISCUSS FACILITIES.',
+      ],
+    ],
+  },
 }
 
 function memos(f) {
@@ -100,6 +145,13 @@ function memos(f) {
         : 'LOST: half a memory. If found, please forget.',
     )
   }
+  if (f.o_solved) {
+    m.push(
+      f.o_cheated
+        ? 'MEMO: The New Game button is NOT a boat. Please stop sailing it.'
+        : 'NOTICE: The carrots in the lighthouse are now licensed. Do not eat colleagues.',
+    )
+  }
   return m
 }
 
@@ -116,7 +168,7 @@ export default {
   web: 'tr',
   music: 'office',
   cameoSpot: [560, 482],
-  entries: { start: [440, 488], valley: [897, 470], city: [897, 470] },
+  entries: { start: [440, 488], valley: [897, 470], city: [897, 470], ocean: [897, 470] },
   onEnter(g) {
     const f = g.st.f
     if (f.solved && !f.ack4471) {
@@ -126,6 +178,10 @@ export default {
     if (f.c_solved && !f.ack5502) {
       f.ack5502 = true
       g.say(...COMMITTEE[5502][f.c_cheated ? 'cheat' : 'normal'])
+    }
+    if (f.o_solved && !f.ack6603) {
+      f.ack6603 = true
+      g.say(...COMMITTEE[6603][f.o_cheated ? 'cheat' : 'normal'])
     }
   },
   eyes: [
@@ -253,9 +309,14 @@ export default {
       on: {
         inspect: (g) => {
           const f = g.st.f
-          if (!f.report || (f.solved && !f.c_report)) {
+          if (!f.report || (f.solved && !f.c_report) || (f.c_solved && !f.o_report)) {
             return g.look(
               'My in-tray. One incident report, marked URGENT, VERY URGENT and ALSO URGENT.',
+            )
+          }
+          if (f.c_solved && !f.o_report) {
+            return g.look(
+              'Incident 6603. Marked URGENT, and also WET. The paper is damp and smells of the sea.',
             )
           }
           if (f.solved && !f.c_report) {
@@ -283,6 +344,15 @@ export default {
             return g.say(
               'You take Incident Report 5502: "City of Forgotten Ideas. Unfinished thoughts piling up in the streets. The Door of Unfinished Thoughts is jammed. Please finish something."',
               ['Inspector', 'Finish something. In this Department. Ha.'],
+            )
+          }
+          if (f.c_solved && !f.o_report) {
+            f.o_report = true
+            g.st.incident = '6603'
+            g.give('report6603')
+            return g.say(
+              'You take Incident Report 6603: "Ocean of Administrative Forms. A form that does not exist has been reported missing. Please find it."',
+              ['Inspector', "Find a form that doesn't exist. Right. Bring a towel."],
             )
           }
           g.look('Empty. I checked underneath. Also empty.')
@@ -337,11 +407,13 @@ export default {
         talk: (g) =>
           g.say([
             'Stamp-O-Matic',
-            g.st.stamps.includes('TRANSFERRED')
-              ? 'YOU HAVE ALL AVAILABLE STAMPS. FURTHER STAMPS REQUIRE ANOTHER SEQUEL.'
-              : g.st.stamps.includes('DENIED')
-                ? 'THE NEXT STAMP IS IN THE CITY OF FORGOTTEN IDEAS. I FORGET WHO HAS IT.'
-                : 'STAMPS ISSUED ONLY ON RECEIPT OF FORM 12, DULY APPROVED. HAVE A STAMPTASTIC DAY.',
+            g.st.stamps.includes('PENDING')
+              ? 'YOU HAVE ALL AVAILABLE STAMPS. YOUR NEXT STAMP IS... PENDING.'
+              : g.st.stamps.includes('TRANSFERRED')
+                ? 'THE NEXT STAMP IS IN THE POST. ASK A PELICAN. DO NOT WATCH THE PELICAN.'
+                : g.st.stamps.includes('DENIED')
+                  ? 'THE NEXT STAMP IS IN THE CITY OF FORGOTTEN IDEAS. I FORGET WHO HAS IT.'
+                  : 'STAMPS ISSUED ONLY ON RECEIPT OF FORM 12, DULY APPROVED. HAVE A STAMPTASTIC DAY.',
           ]),
         take: (g) =>
           g.say([
@@ -389,6 +461,8 @@ export default {
         const dests = []
         if (g.has('report')) dests.push(['Valley of Incorrect Weather', () => g.travel('valley')])
         if (g.has('report5502')) dests.push(['City of Forgotten Ideas', () => g.travel('city')])
+        if (g.has('report6603'))
+          dests.push(['Ocean of Administrative Forms', () => g.travel('ocean')])
         if (!dests.length) {
           return g.say([
             'Lift',
