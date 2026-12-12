@@ -88,4 +88,32 @@ export default {
     d: () =>
       "The form that doesn't exist, now pending: the index card for Form 7B. CATEGORY: FACILITIES. The rest is smudged. It smells faintly of bleach.",
   },
+  report7704: {
+    n: () => 'Incident Report 7704',
+    d: () =>
+      '"Mount Bureaucracy. The Summit Permit Office is closed until someone submits a Summit Permit, which can only be obtained at the Summit. Please climb it."',
+    stamp: {
+      APPROVED: (g) => g.look('Approving my own report needs a permit. Which needs a permit. No.'),
+    },
+  },
+  assent: {
+    n: () => 'Royal Assent (a feather)',
+    d: () =>
+      'Royal Assent from the Queen of Pigeons: one grey feather, officially danced. It outranks every permit on the mountain.',
+  },
+  reference: {
+    n: () => "Colin's reference",
+    d: () =>
+      '"To whom it may concern. The Inspector is perfectly normal. Signed, Colin (also normal)."',
+  },
+  climbpermit: {
+    n: () => 'Climbing Permit (singed)',
+    d: () =>
+      'A Climbing Permit, issued by Human Resources and dried with dragon breath. Valid for one ascent, or one small fire.',
+  },
+  slip: {
+    n: () => 'Master index slip: Form 7B',
+    d: () =>
+      'MASTER INDEX. FORM 7B. Filed under: FACILITIES. Location: ROOM 7, CUBICLE B. I have a terrible feeling about this.',
+  },
 }

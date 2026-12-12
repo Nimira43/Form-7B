@@ -7,19 +7,21 @@ import retorts from './data/retorts.js'
 import i4471 from './data/incidents/i4471.js'
 import i5502 from './data/incidents/i5502.js'
 import i6603 from './data/incidents/i6603.js'
+import i7704 from './data/incidents/i7704.js'
 import office from './data/scenes/office.js'
 import valley from './data/scenes/valley.js'
 import city from './data/scenes/city.js'
 import ocean from './data/scenes/ocean.js'
+import mount from './data/scenes/mount.js'
 
 // The satsuma's second line lands in one later zone, picked at random each new game.
 const SATSUMA_ZONES = ['city', 'ocean', 'mount']
 const pickZone = () => SATSUMA_ZONES[Math.floor(Math.random() * SATSUMA_ZONES.length)]
 
 startGame({
-  scenes: { office, valley, city, ocean },
+  scenes: { office, valley, city, ocean, mount },
   items,
-  incidents: { 4471: i4471, 5502: i5502, 6603: i6603 },
+  incidents: { 4471: i4471, 5502: i5502, 6603: i6603, 7704: i7704 },
   cameos,
   synyta,
   retorts,

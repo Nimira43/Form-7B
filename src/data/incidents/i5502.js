@@ -2,7 +2,12 @@
 // Holds Synyta's hints, the fourth-wall moment and cheat, and the endings.
 
 const NEED = { cave: 'glow', socks: 'flavour', door: 'reverse' }
-const WHERE = { glow: 'the lightbulb', flavour: 'the bananas', reverse: 'the mannequin' }
+const WHERE = {
+  glow: 'the lightbulb',
+  flavour: 'the bananas',
+  reverse: 'the mannequin',
+  up: 'the crate on the mountain',
+}
 
 export default {
   id: '5502',

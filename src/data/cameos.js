@@ -32,6 +32,14 @@ export default [
     exit: 'walk',
   },
   {
+    id: 'satsuma-2-mount',
+    who: 'satsuma',
+    scene: 'mount',
+    when: (g) => g.st.satsuma2 === 'mount',
+    line: "This is a great game. It's got me in it.",
+    exit: 'walk',
+  },
+  {
     id: 'satsuma-3',
     who: 'satsuma',
     scene: 'valley',

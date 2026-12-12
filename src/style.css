@@ -383,6 +383,32 @@ details ol {
   font-size: 18px;
 }
 
+.wobble {
+  animation: wobble 0.4s ease-in-out;
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-4deg) translateY(3px);
+  }
+  60% {
+    transform: rotate(3deg);
+  }
+}
+.summit-flag {
+  border: 3px solid var(--red);
+  color: var(--red);
+  background: #fff8e4;
+  font-family: 'Abril Fatface', serif;
+  font-size: 16px;
+  text-align: center;
+  padding: 2px 6px;
+  transform: rotate(8deg);
+}
+
 .newgame.loaned {
   border-style: dashed;
   color: var(--soft);

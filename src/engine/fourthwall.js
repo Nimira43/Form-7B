@@ -88,3 +88,53 @@ export function borrowButton({ button, canvas, player, scale, sea, onAtSea }) {
     }, 1350)
   }, 1350)
 }
+
+// climbSidebar: the celery climbs out of the game and up the sidebar, using the
+// buttons as ledges, all the way to the title at the top. Returns a cleanup function.
+export function climbSidebar({ canvas, player, scale, ledges, summit, onDone }) {
+  const cr = canvas.getBoundingClientRect()
+  const pxPerUnit = cr.width / W
+  const img = document.createElement('img')
+  img.src = celeryImage()
+  img.alt = ''
+  const cw = 70 * scale * pxPerUnit * 0.9
+  const ch = cw * (500 / 140)
+  const px = cr.left + (player.x / W) * cr.width
+  const py = cr.top + (player.y / H) * cr.height
+  fixed(img, px - cw / 2, py - ch, cw)
+  img.style.transition = 'transform 0.45s ease-out'
+
+  // each stop: standing on top of a ledge, centred
+  const stops = [...ledges, summit].map((el) => {
+    const r = el.getBoundingClientRect()
+    return { el, x: r.left + r.width / 2, y: r.top + 4 }
+  })
+  const flag = document.createElement('div')
+  flag.className = 'summit-flag'
+  flag.textContent = 'SUMMIT'
+
+  stops.forEach((s, i) => {
+    setTimeout(
+      () => {
+        img.style.transform = `translate(${s.x - px}px, ${s.y - py}px)`
+        s.el.classList.add('wobble')
+        setTimeout(() => s.el.classList.remove('wobble'), 400)
+      },
+      600 + i * 520,
+    )
+  })
+  setTimeout(
+    () => {
+      const r = summit.getBoundingClientRect()
+      fixed(flag, r.right - 10, r.top - 6, 90)
+      flag.style.transition = 'none'
+      onDone()
+    },
+    600 + stops.length * 520 + 500,
+  )
+
+  return () => {
+    img.remove()
+    flag.remove()
+  }
+}

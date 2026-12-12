@@ -4,7 +4,7 @@
 export default {
   id: '6603',
   title: 'Incident 6603',
-  next: 'Next in the in-tray: Mount Bureaucracy (coming soon).',
+  next: 'A new report is waiting in your in-tray: Mount Bureaucracy.',
 
   done: (g) => !!g.st.f.o_solved,
 

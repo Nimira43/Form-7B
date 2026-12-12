@@ -15,7 +15,7 @@ import {
 import { createAbsurdity } from './absurdity.js'
 import { sfx, unlockAudio, playMusic, audioPrefs, audioReady, setPref } from './audio.js'
 import { createIntro } from './intro.js'
-import { borrowButton } from './fourthwall.js'
+import { borrowButton, climbSidebar } from './fourthwall.js'
 import { debate } from './argument.js'
 import { saveGame, loadGame, clearGame } from './save.js'
 import { drawDebug } from './debug.js'
@@ -77,6 +77,7 @@ export function startGame(cfg) {
   const peas = createPeas(6)
   const fx = []
   const anim = {}
+  let climbCleanup = null
   const moon = { x: 480, y: 60 }
   const scene = () => scenes[st.scene]
   const inc = () => incidents[st.incident]
@@ -177,6 +178,27 @@ export function startGame(cfg) {
         sea: scene().buttonSea || [480, 330],
         onAtSea,
       })
+    },
+    // The celery climbs the sidebar, using the tool buttons as ledges, up to the title.
+    climbSidebar: (onDone) => {
+      stopPlayer(player)
+      anim.hidePlayer = true
+      anim.block = true
+      const ledges = [...document.querySelectorAll('#tools button')].reverse()
+      climbCleanup = climbSidebar({
+        canvas: cv,
+        player,
+        scale: depthScale(scene(), player.y),
+        ledges: [...ledges, $('newgame')],
+        summit: $('gameTitle'),
+        onDone,
+      })
+    },
+    endClimb: () => {
+      if (climbCleanup) climbCleanup()
+      climbCleanup = null
+      anim.hidePlayer = false
+      anim.block = false
     },
     returnNewGame: () => {
       ngBtn.classList.remove('loaned')
@@ -642,6 +664,8 @@ export function startGame(cfg) {
   }
 
   function newGame() {
+    if (climbCleanup) g.endClimb()
+    if (ngBtn.classList.contains('loaned')) g.returnNewGame()
     clearGame()
     st = normalize(newState())
     verb = 'inspect'
@@ -659,6 +683,11 @@ export function startGame(cfg) {
     introFilm.play()
   }
   $('again').onclick = newGame
+
+  // An incident can make the title itself the summit (Mount Bureaucracy's fourth-wall cheat).
+  $('gameTitle').addEventListener('click', () => {
+    if (!ended && !dlg.busy && !anim.block && inc().titleCheat) inc().titleCheat(g)
+  })
 
   const ngBtn = $('newgame')
   let ngArmed = 0

@@ -39,6 +39,17 @@ const COLIN = {
       'There is no normal friend.',
     ],
   ],
+  after7704: [
+    [
+      'I wrote someone a reference last week. It said they were normal. I may have exaggerated.',
+      'The office falls silent. Colin, exaggerating.',
+    ],
+    [
+      "A pigeon looked at me in a judgemental way. I didn't react. Normally.",
+      'The pigeon reported him anyway.',
+    ],
+    ['Has anyone seen the key to Room 7? No reason. Normal question.', 'Somebody shudders.'],
+  ],
   after6603: [
     [
       'Went to the seaside at the weekend. Normal sea. Water and everything.',
@@ -55,15 +66,17 @@ const COLIN = {
   ],
 }
 const colinSet = (f) =>
-  f.o_solved
-    ? COLIN.after6603
-    : f.c_solved
-      ? COLIN.after5502
-      : f.solved
-        ? COLIN.after4471
-        : COLIN.start
+  f.m_solved
+    ? COLIN.after7704
+    : f.o_solved
+      ? COLIN.after6603
+      : f.c_solved
+        ? COLIN.after5502
+        : f.solved
+          ? COLIN.after4471
+          : COLIN.start
 
-const cheated = (f) => !!(f.cheated || f.c_cheated || f.o_cheated)
+const cheated = (f) => !!(f.cheated || f.c_cheated || f.o_cheated || f.m_cheated)
 
 // The Committee speaks from its poster when you come back from a closed incident.
 const COMMITTEE = {
@@ -101,6 +114,27 @@ const COMMITTEE = {
       ],
       ['The Committee', 'THE COMMITTEE WILL BE KEEPING ONE EYEBROW ON YOU.'],
       ['The Committee', 'REMINDER: THE HOLY FORM 7B REMAINS AT LARGE. HONESTLY.'],
+    ],
+  },
+  7704: {
+    normal: [
+      [
+        'The Committee',
+        'INCIDENT 7704 IS CLOSED. THE SUMMIT HAS BEEN REACHED. ALL PERMITS HAVE BEEN CANCELLED. RETROSPECTIVELY.',
+      ],
+      [
+        'The Committee',
+        'REGARDING ROOM 7, CUBICLE B: THE COMMITTEE IS NO LONGER TAKING QUESTIONS IN PERSON.',
+      ],
+      ['The Committee', 'THE COMMITTEE MAY NOW BE REACHED BY TELEPHONE ONLY. VIA THE HELPDESK.'],
+    ],
+    cheat: [
+      ['The Committee', 'THE SIDEBAR IS NOT A MOUNTAIN. SEVERAL BUTTONS HAVE HAD TO BE REPLACED.'],
+      [
+        'The Committee',
+        'THE HUMAN RESOURCES DRAGON HAS FILED A COMPLAINT. THE QUEEN OF PIGEONS HAS DANCED ONE.',
+      ],
+      ['The Committee', 'THE COMMITTEE MAY NOW BE REACHED BY TELEPHONE ONLY. VIA THE HELPDESK.'],
     ],
   },
   6603: {
@@ -145,6 +179,13 @@ function memos(f) {
         : 'LOST: half a memory. If found, please forget.',
     )
   }
+  if (f.m_solved) {
+    m.push(
+      f.m_cheated
+        ? 'MEMO: Do not climb the sidebar. It is load-bearing.'
+        : 'MEMO: Room 7 is closed until further notice. Do not ask why. Do not ask about Cubicle B.',
+    )
+  }
   if (f.o_solved) {
     m.push(
       f.o_cheated
@@ -168,7 +209,13 @@ export default {
   web: 'tr',
   music: 'office',
   cameoSpot: [560, 482],
-  entries: { start: [440, 488], valley: [897, 470], city: [897, 470], ocean: [897, 470] },
+  entries: {
+    start: [440, 488],
+    valley: [897, 470],
+    city: [897, 470],
+    ocean: [897, 470],
+    mount: [897, 470],
+  },
   onEnter(g) {
     const f = g.st.f
     if (f.solved && !f.ack4471) {
@@ -182,6 +229,10 @@ export default {
     if (f.o_solved && !f.ack6603) {
       f.ack6603 = true
       g.say(...COMMITTEE[6603][f.o_cheated ? 'cheat' : 'normal'])
+    }
+    if (f.m_solved && !f.ack7704) {
+      f.ack7704 = true
+      g.say(...COMMITTEE[7704][f.m_cheated ? 'cheat' : 'normal'])
     }
   },
   eyes: [
@@ -220,6 +271,18 @@ export default {
       on: {
         inspect: 'Colin. A perfectly normal human. Everyone watches him with deep suspicion.',
         talk: (g) => {
+          const f = g.st.f
+          if (f.m_met && !f.m_refGiven && !g.has('reference')) {
+            return g.say(
+              [
+                'Inspector',
+                'Colin, HR on Mount Bureaucracy want a reference from my previous employer.',
+              ],
+              ['Colin', 'A reference? For you? Of course. One normal reference, coming up.'],
+              'Colin writes: "To whom it may concern. The Inspector is perfectly normal. Signed, Colin (also normal)."',
+              () => g.give('reference'),
+            )
+          }
           const set = colinSet(g.st.f)
           g.st.f.colin = ((g.st.f.colin || 0) + 1) % set.length
           const L = set[g.st.f.colin]
@@ -309,9 +372,14 @@ export default {
       on: {
         inspect: (g) => {
           const f = g.st.f
-          if (!f.report || (f.solved && !f.c_report) || (f.c_solved && !f.o_report)) {
+          if (!f.report) {
             return g.look(
               'My in-tray. One incident report, marked URGENT, VERY URGENT and ALSO URGENT.',
+            )
+          }
+          if (f.o_solved && !f.m_report) {
+            return g.look(
+              'Incident 7704. Marked URGENT, and stapled to a smaller form marked PERMIT TO BE URGENT.',
             )
           }
           if (f.c_solved && !f.o_report) {
@@ -353,6 +421,15 @@ export default {
             return g.say(
               'You take Incident Report 6603: "Ocean of Administrative Forms. A form that does not exist has been reported missing. Please find it."',
               ['Inspector', "Find a form that doesn't exist. Right. Bring a towel."],
+            )
+          }
+          if (f.o_solved && !f.m_report) {
+            f.m_report = true
+            g.st.incident = '7704'
+            g.give('report7704')
+            return g.say(
+              'You take Incident Report 7704: "Mount Bureaucracy. The Summit Permit Office is closed until someone submits a Summit Permit, which can only be obtained at the Summit. Please climb it."',
+              ['Inspector', 'Circular. Lovely. Bring crampons.'],
             )
           }
           g.look('Empty. I checked underneath. Also empty.')
@@ -463,6 +540,7 @@ export default {
         if (g.has('report5502')) dests.push(['City of Forgotten Ideas', () => g.travel('city')])
         if (g.has('report6603'))
           dests.push(['Ocean of Administrative Forms', () => g.travel('ocean')])
+        if (g.has('report7704')) dests.push(['Mount Bureaucracy', () => g.travel('mount')])
         if (!dests.length) {
           return g.say([
             'Lift',
@@ -599,7 +677,12 @@ export default {
     d.piv(545, 248, 0.5 + d.wob(1.5, 0.08), () =>
       d.cut(d.P(-20, 0, 20, 0, 10, -26, -10, -26), '#2bb673'),
     )
-    if (!f.report) {
+    if (
+      !f.report ||
+      (f.solved && !f.c_report) ||
+      (f.c_solved && !f.o_report) ||
+      (f.o_solved && !f.m_report)
+    ) {
       d.piv(342, 292, d.wob(3, 0.04), () => {
         d.cut(d.R(-32, -6, 64, 14), '#ffffff', 2)
         d.txt('URGENT', 0, 1, 10, '#c21d2a')
