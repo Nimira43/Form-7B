@@ -34,6 +34,8 @@ import { createPeas, drawPeas } from './peas.js'
 const pick = (a) => a[Math.floor(Math.random() * a.length)]
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 const SAVE_VERSION = 1
+// ?test in the URL: no random reality mutations, and a faster walk, so automated tests are quick and repeatable.
+const TEST = new URLSearchParams(location.search).has('test')
 const HINTS_PER_INCIDENT = 3
 
 export function startGame(cfg) {
@@ -761,7 +763,7 @@ export function startGame(cfg) {
     }
     const sc = scene()
     const s = depthScale(sc, player.y)
-    updatePlayer(player, dt, s)
+    updatePlayer(player, TEST ? dt * 3 : dt, s)
     if (sc.tick && !dlg.busy && !ended && !(cameo && cameo.def.blocking)) sc.tick(g, now)
     d.begin(now)
     const { ctx } = d
@@ -827,7 +829,7 @@ export function startGame(cfg) {
       ctx.fillRect(0, 0, W, H)
     }
     checkCameos(now)
-    ab.update(now, ended)
+    ab.update(now, ended || TEST)
     requestAnimationFrame(frame)
   }
 
@@ -890,5 +892,9 @@ export function startGame(cfg) {
     get st() {
       return st
     },
+    // for the automated tests
+    walking: () => player.path.length > 0,
+    blocked: () => !!(anim.block || (cameo && cameo.def.blocking) || introFilm.active),
+    ended: () => ended,
   }
 }

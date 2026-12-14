@@ -34,6 +34,7 @@ function startDance(g, round) {
     if (m !== seq[seq.length - 1]) seq.push(m)
   }
   g.anim.dance = { seq, round, t0: performance.now(), step: round === 0 ? 1000 : 800 }
+  g.anim.lastDance = seq
   g.anim.block = true
 }
 

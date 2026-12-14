@@ -1,7 +1,5 @@
 # Form 7B
 
-## by Nick Rabone
-
 A Monty Python-flavoured point-and-click adventure. You are a Junior Reality Inspector at the
 Department of Impossible Administration, armed with a clipboard, a rubber stamp, an unreliable
 pocket dimension and a union-issued emergency teapot.
@@ -16,6 +14,28 @@ npm run dev       # dev server with hot reload
 npm run build     # production build in dist/
 npm run format    # Prettier (single quotes, no semicolons)
 ```
+
+## Tests
+
+`npm test` builds the game, serves it, and plays it in a real browser using Playwright:
+every incident's proper route and cheat, plus the opening, Synyta's hint limit, saving, the
+Committee's reactions and New game. It takes a few minutes.
+
+```bash
+npx playwright install chromium   # once per machine
+npm test                          # run everything
+npx playwright test tests/i7704-mount.spec.js   # one incident
+npm run test:ui                   # watch the tests play, step by step
+```
+
+The game has a test mode, `?test` in the URL: no random reality mutations, and the celery walks
+three times faster. Each test starts from a saved game (`tests/seeds.js`) and plays like a player
+would, using helpers in `tests/helpers.js`: `act(page, 'DENIED', x, y)` picks a tool, clicks a
+point in the scene (960x540 coordinates), waits for the celery to walk there, and clicks through
+the dialogue. `argue()` wins an argument and `dance()` dances back the Queen's sequences.
+
+When a test fails, Playwright saves a screenshot and a trace in `test-results/`:
+`npx playwright show-trace <path>/trace.zip` replays it.
 
 Press the backtick key (`` ` ``) in game for the debug overlay, or open the page with `#debug`.
 In the browser console, `form7b.g` is the game API and `form7b.st` the current state,
@@ -126,10 +146,3 @@ state shape changes in a way old saves can't handle.
 
 Each new incident is a file in `data/incidents/` with `title`, `next`, `done(g)`, `hint(g)`,
 `fourthWall(g)`, `cheat(g)` and `endings`, registered in `main.js`.
-
-## Next up
-
-- Zone 2: the City of Forgotten Ideas, with a third stamp
-- The Argument System (insult-swordfighting-style debates)
-- Procedural NPC and form generators
-- Real art to replace the placeholder cut-outs
