@@ -703,7 +703,7 @@ export function startGame(cfg) {
       return newGame()
     }
     ngArmed = performance.now() + 3000
-    ngBtn.textContent = 'Sure? Click again'
+    ngBtn.textContent = 'Sure?'
     setTimeout(() => {
       if (performance.now() >= ngArmed) ngBtn.textContent = 'New game'
     }, 3100)
@@ -850,12 +850,10 @@ export function startGame(cfg) {
       playMusic(scene().music)
     },
   })
-  $('replayIntro').onclick = () => {
-    unlockAudio()
-    introMode = 'replay'
-    introFilm.play()
-    playMusic('office')
-    cv.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  $('howtoBtn').onclick = () => {
+    const dlgEl = $('howto')
+    if (dlgEl.showModal) dlgEl.showModal()
+    else dlgEl.setAttribute('open', '')
   }
   document.addEventListener('pointerdown', () => {
     unlockAudio()

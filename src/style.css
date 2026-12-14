@@ -33,12 +33,6 @@ body {
     monospace;
   overflow-x: clip;
 }
-.band {
-  padding: clamp(18px, 3vw, 40px) max(4vw, 12px);
-}
-.top-band {
-  padding-bottom: 0;
-}
 h1,
 h2 {
   font-family: 'Abril Fatface', Georgia, serif;
@@ -323,41 +317,9 @@ button:focus-visible {
   border: 2px solid #1b1410;
 }
 
-.notes {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 18px 36px;
-}
-.notes h2 {
-  font-size: 24px;
-  margin-bottom: 6px;
-}
-.notes p,
-.notes li {
-  color: var(--soft);
-}
-.notes ul {
-  padding-left: 18px;
-  margin: 0;
-}
 .small {
   font-size: 13px;
   margin-top: 10px;
-}
-details {
-  border: 2px solid var(--line);
-  padding: 10px 14px;
-  background: var(--panel);
-}
-summary {
-  cursor: pointer;
-  min-height: 28px;
-}
-details ol {
-  padding-left: 20px;
-  margin: 8px 0 0;
 }
 
 .webs {
@@ -378,9 +340,6 @@ details ol {
   width: 100%;
   font-size: 13px;
   color: var(--soft);
-}
-.teaser p {
-  font-size: 18px;
 }
 
 .wobble {
@@ -421,18 +380,6 @@ details ol {
   margin-top: 8px;
 }
 .tog,
-.replay {
-  flex: 1;
-  background: transparent;
-  border: 2px dashed var(--line);
-  padding: 6px 10px;
-  min-height: 44px;
-  font-size: 14px;
-}
-.replay {
-  margin-top: 10px;
-  flex: none;
-}
 .retorts {
   margin: 0;
   padding-left: 18px;
@@ -472,5 +419,169 @@ details ol {
 @media (max-width: 600px) {
   .msg {
     min-height: 120px;
+  }
+}
+
+/* ---------- compact sizing ---------- */
+body {
+  font-size: 14.5px;
+}
+.app {
+  --pad: clamp(10px, 1.6vw, 20px);
+  padding: var(--pad);
+  gap: 14px 18px;
+  max-width: 1500px;
+}
+.head {
+  padding: 12px 14px;
+}
+.head h1 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.sub {
+  margin: 4px 0 10px;
+  font-size: 13.5px;
+}
+.headbtns {
+  display: flex;
+  gap: 8px;
+}
+.headbtns .newgame {
+  flex: 1;
+  width: auto;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.toggles .tog {
+  min-height: 32px;
+  font-size: 12.5px;
+}
+.tray {
+  padding: 10px 12px;
+  gap: 6px;
+}
+.lbl {
+  font-size: 12px;
+}
+.v,
+.it {
+  padding: 6px 10px;
+  min-height: 36px;
+  font-size: 13.5px;
+}
+.st {
+  padding: 4px 10px;
+  min-height: 36px;
+  font-size: 14.5px;
+}
+.act {
+  padding: 6px 12px;
+  min-height: 32px;
+  font-size: 13.5px;
+}
+.msg {
+  padding: 10px 12px;
+  min-height: 96px;
+}
+.who {
+  font-size: 15px;
+}
+.line {
+  font-size: 15.5px;
+}
+.more {
+  font-size: 12px;
+}
+.choices button {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.retorts {
+  font-size: 13px;
+}
+.tip {
+  font-size: 12px;
+}
+.web svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---------- the How to play pop-up ---------- */
+.howto {
+  max-width: min(520px, 92vw);
+  border: 3px solid var(--line);
+  box-shadow: 8px 8px 0 var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 20px 24px;
+}
+.howto::backdrop {
+  background: rgba(20, 10, 30, 0.55);
+}
+.howto h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.howto ul {
+  padding-left: 18px;
+  margin: 0 0 10px;
+}
+.howto li + li {
+  margin-top: 6px;
+}
+.howto .small {
+  color: var(--soft);
+}
+.howto .close {
+  background: var(--ink);
+  color: var(--panel);
+  border: 0;
+  padding: 8px 14px;
+  min-height: 40px;
+  margin-top: 6px;
+}
+
+/* ---------- desktop: the whole game fits one screen ---------- */
+@media (min-width: 861px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  .app {
+    grid-template-columns: 250px minmax(0, 1fr);
+    height: 100dvh;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .game {
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  /* the title box stays put; everything under it scrolls */
+  .side {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .screen {
+    flex: none;
+    display: flex;
+    justify-content: center;
+  }
+  /* the scene is as big as it can be while leaving room for the action line and messages */
+  #cv {
+    width: min(100%, calc((100dvh - 2 * var(--pad) - 175px) * 16 / 9));
+  }
+  .msg {
+    flex: 1 1 auto;
+    min-height: 110px;
+    overflow-y: auto;
   }
 }

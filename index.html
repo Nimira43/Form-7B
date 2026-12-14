@@ -20,7 +20,10 @@
           <span id="incident">Incident 4471</span>
           <span id="loc">Department of Impossible Administration</span>
         </p>
-        <button id="newgame" class="newgame" type="button">New game</button>
+        <div class="headbtns">
+          <button id="newgame" class="newgame" type="button">New game</button>
+          <button id="howtoBtn" class="newgame" type="button">How to play</button>
+        </div>
         <div class="toggles">
           <button id="sndBtn" class="tog" type="button">Sound: on</button>
           <button id="musBtn" class="tog" type="button">Music: on</button>
@@ -67,31 +70,24 @@
       </aside>
     </div>
 
-    <section class="band">
-      <div class="notes">
-        <div>
-          <h2>How to play</h2>
-          <ul>
-            <li>Pick a tool, then click something. The inspector walks over and does it.</li>
-            <li>Click the floor to walk. Inspecting happens from wherever you are.</li>
-            <li>
-              Click a pocket item to use it on something. With Inspect or a stamp selected, clicking
-              an item inspects or stamps it.
-            </li>
-            <li>
-              Some arguments can only be won with comebacks you've overheard. Listen to people.
-            </li>
-            <li>Progress saves automatically in this browser.</li>
-          </ul>
-          <p class="small">Press the backtick key (`) for the debug overlay.</p>
-          <button id="replayIntro" class="replay" type="button">Watch the opening again</button>
-        </div>
-        <div class="teaser">
-          <h2>Stuck?</h2>
-          <p>There's someone in the corner who could help. She'd rather not.</p>
-        </div>
-      </div>
-    </section>
+    <dialog id="howto" class="howto" aria-labelledby="howtoTitle">
+      <form method="dialog">
+        <h2 id="howtoTitle">How to play</h2>
+        <ul>
+          <li>Pick a tool, then click something. The Inspector walks over and does it.</li>
+          <li>Click the floor to walk. Inspecting happens from wherever you are.</li>
+          <li>
+            Click a pocket item to use it on something. With Inspect or a stamp selected, clicking
+            an item inspects or stamps it.
+          </li>
+          <li>Some arguments can only be won with comebacks you've overheard. Listen to people.</li>
+          <li>Stuck? There's someone in a corner who could help. She'd rather not.</li>
+          <li>Progress saves automatically in this browser.</li>
+        </ul>
+        <p class="small">Press the backtick key (`) for the debug overlay.</p>
+        <button class="close" value="close">Back to the paperwork</button>
+      </form>
+    </dialog>
 
     <script type="module" src="./src/main.js"></script>
   </body>
