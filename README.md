@@ -26,7 +26,7 @@ Committee's reactions and New game. It takes a few minutes.
 ```bash
 npx playwright install chromium   # once per machine
 npm test                          # run everything
-npx playwright test tests/i7704-mount.spec.js   # one incident
+npx playwright test tests/i8805-helpdesk.spec.js   # one incident
 npm run test:ui                   # watch the tests play, step by step
 ```
 
@@ -65,6 +65,11 @@ src/
     scenes/
       office.js        the Department (hub)
       valley.js        Valley of Incorrect Weather
+      city.js          City of Forgotten Ideas
+      ocean.js         Ocean of Administrative Forms
+      mount.js         Mount Bureaucracy
+      helpdesk.js      The Helpdesk (the finale)
+    incidents/         one file per incident: hints, fourth-wall cheat, endings
 ```
 
 ## Writing content
@@ -117,18 +122,19 @@ Anything not handled falls back to a generic absurd response.
 
 ### The `g` API
 
-| Call                                      | Does                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------ |
-| `g.st`                                    | saved state: `scene`, `inv`, `stamps`, `tea`, and `f` for story flags    |
-| `g.say(...lines)`                         | queue lines: `'narration'`, `['Speaker', 'line']`, or a function to run  |
-| `g.look(text)`                            | the Inspector says something                                             |
-| `g.tree(def)`                             | run a dialogue tree `{ intro, options: [{ text, lines, end?, when? }] }` |
-| `g.give(id)` / `g.drop(id)` / `g.has(id)` | pocket dimension                                                         |
-| `g.addStamp('NAME')`                      | grant a new stamp (it appears in the tool tray)                          |
-| `g.travel(sceneId)`                       | change scene                                                             |
-| `g.rumble()`                              | thunder: sound and screen shake                                          |
-| `g.anim`                                  | scratch space for animation timers (not saved)                           |
-| `g.end()`                                 | show the end-of-incident card                                            |
+| Call                                      | Does                                                                       |
+| ----------------------------------------- | -------------------------------------------------------------------------- |
+| `g.st`                                    | saved state: `scene`, `inv`, `stamps`, `tea`, and `f` for story flags      |
+| `g.say(...lines)`                         | queue lines: `'narration'`, `['Speaker', 'line']`, or a function to run    |
+| `g.look(text)`                            | the Inspector says something                                               |
+| `g.tree(def)`                             | run a dialogue tree `{ intro, options: [{ text, lines, end?, when? }] }`   |
+| `g.give(id)` / `g.drop(id)` / `g.has(id)` | pocket dimension                                                           |
+| `g.addStamp('NAME')`                      | grant a new stamp (it appears in the tool tray)                            |
+| `g.travel(sceneId)`                       | change scene                                                               |
+| `g.rumble()`                              | thunder: sound and screen shake                                            |
+| `g.anim`                                  | scratch space for animation timers (not saved)                             |
+| `g.end()`                                 | show the end-of-incident card                                              |
+| `g.synyta(lines, done)`                   | Synyta drops in uninvited, says her lines, and goes back up (no hint used) |
 
 Put story progress in `g.st.f` so it autosaves. Bump `SAVE_VERSION` in `engine/game.js` if the
 state shape changes in a way old saves can't handle.
@@ -148,3 +154,10 @@ state shape changes in a way old saves can't handle.
 
 Each new incident is a file in `data/incidents/` with `title`, `next`, `done(g)`, `hint(g)`,
 `fourthWall(g)`, `cheat(g)` and `endings`, registered in `main.js`.
+
+## Next up
+
+- Zone 2: the City of Forgotten Ideas, with a third stamp
+- The Argument System (insult-swordfighting-style debates)
+- Procedural NPC and form generators
+- Real art to replace the placeholder cut-outs

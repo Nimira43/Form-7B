@@ -585,3 +585,52 @@ body {
     overflow-y: auto;
   }
 }
+
+/* ---------- the very end: Form 78 ---------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 10, 30, 0.55);
+  padding: 16px;
+}
+.squibs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.curtain-card {
+  position: relative;
+  min-width: min(440px, 90vw);
+  text-align: center;
+}
+.curtain-card p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.4;
+}
+.curtain-card.nudge {
+  animation: nudge 0.35s ease-out;
+}
+@keyframes nudge {
+  0% {
+    transform: scale(0.94) rotate(-1deg);
+  }
+  60% {
+    transform: scale(1.03) rotate(0.6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.curtain.black {
+  background: #000;
+  transition: background 1.2s;
+}
+.curtain.black > * {
+  display: none;
+}

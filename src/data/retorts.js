@@ -21,4 +21,8 @@ export default {
   // Incident 6603
   post: "It's in the post.",
   pending: "It's not missing. It's pending.",
+
+  // Incident 8805: overheard on the Helpdesk line
+  offon: 'Have you tried turning it off and on again?',
+  hold: 'Please hold.',
 }

@@ -5,7 +5,7 @@ import { finishCheat } from '../scenes/mount.js'
 export default {
   id: '7704',
   title: 'Incident 7704',
-  next: 'Next in the in-tray: the Helpdesk (coming soon).',
+  next: 'Next in the in-tray: the Helpdesk. Please hold.',
 
   done: (g) => !!g.st.f.m_solved,
 

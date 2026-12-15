@@ -16,6 +16,7 @@ import { createAbsurdity } from './absurdity.js'
 import { sfx, unlockAudio, playMusic, audioPrefs, audioReady, setPref } from './audio.js'
 import { createIntro } from './intro.js'
 import { borrowButton, climbSidebar } from './fourthwall.js'
+import { playCurtain } from './curtain.js'
 import { debate } from './argument.js'
 import { saveGame, loadGame, clearGame } from './save.js'
 import { drawDebug } from './debug.js'
@@ -208,7 +209,27 @@ export function startGame(cfg) {
       anim.hidePlayer = false
     },
     incident: () => inc(),
+    // Synyta comes down uninvited, says her piece, and goes back up. Costs no hints.
+    synyta: (lines, done) => {
+      syn = { phase: 'down', t0: performance.now() }
+      sfx('synyta')
+      dlg.say(
+        ...lines.map((l) => ['Synyta', l]),
+        () => {
+          syn = { phase: 'up', t0: performance.now() }
+        },
+        ...(done ? [done] : []),
+      )
+    },
     end: (kind) => showEnd(kind),
+    // The very end: no more game. Only a pop-up, some damp squibs, and then the dark.
+    curtain: () => {
+      ended = true
+      dlg.reset()
+      ab.stop(false)
+      persist()
+      playCurtain({ sfx, stopMusic: () => playMusic(null), fast: TEST })
+    },
     name,
   }
 
@@ -703,7 +724,7 @@ export function startGame(cfg) {
       return newGame()
     }
     ngArmed = performance.now() + 3000
-    ngBtn.textContent = 'Sure?'
+    ngBtn.textContent = 'Sure? Click again'
     setTimeout(() => {
       if (performance.now() >= ngArmed) ngBtn.textContent = 'New game'
     }, 3100)

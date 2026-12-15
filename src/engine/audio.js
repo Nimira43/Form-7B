@@ -296,6 +296,32 @@ const SFX = {
     SFX.stamp(t, out)
     SFX.ding(t + 0.15, out)
   },
+  // a damp squib: a weak fizz up, then a very small, very disappointing pop
+  squib(t, out) {
+    const f = noise(t, 1.4, 0.12, out, 'bandpass', 1800, 2)
+    f.frequency.exponentialRampToValueAtTime(600, t + 1.3)
+    const o = osc('sine', 220, t + 1.45, 0.15, 0.12, out)
+    o.frequency.exponentialRampToValueAtTime(90, t + 1.6)
+    noise(t + 1.45, 0.08, 0.06, out, 'lowpass', 500, 1)
+  },
+  // an old-fashioned double ring, twice
+  ring(t, out) {
+    for (let r = 0; r < 2; r++) {
+      for (let i = 0; i < 2; i++) {
+        const t0 = t + r * 1.1 + i * 0.4
+        for (let k = 0; k < 7; k++) {
+          osc('square', 1180, t0 + k * 0.045, 0.025, 0.05, out)
+          osc('square', 1480, t0 + k * 0.045 + 0.022, 0.025, 0.04, out)
+        }
+      }
+    }
+  },
+  // the click and beep of being transferred
+  transfer(t, out) {
+    noise(t, 0.04, 0.3, out, 'highpass', 2000, 1)
+    osc('sine', 880, t + 0.12, 0.18, 0.1, out)
+    osc('sine', 660, t + 0.34, 0.25, 0.1, out)
+  },
   creak(t, out) {
     const o = ac.createOscillator()
     o.type = 'sawtooth'
@@ -331,6 +357,38 @@ const CH = {
 }
 
 const TUNES = {
+  // hold music for the Helpdesk: soft and polite, and it gets worse with every transfer
+  hold: {
+    bpm: 96,
+    bpb: 4,
+    bars: ['F', 'Dm', 'Gm', 'C', 'F', 'Dm', 'Bb', 'C'],
+    mel: [
+      [72, 1.5],
+      [69, 0.5],
+      [72, 1],
+      [74, 1],
+      [74, 1.5],
+      [70, 0.5],
+      [69, 2],
+      [70, 1.5],
+      [67, 0.5],
+      [70, 1],
+      [74, 1],
+      [72, 3],
+      [65, 1],
+      [72, 1.5],
+      [69, 0.5],
+      [72, 1],
+      [77, 1],
+      [74, 2],
+      [70, 2],
+      [74, 1],
+      [72, 1],
+      [70, 1],
+      [67, 1],
+      [65, 4],
+    ],
+  },
   // a bureaucratic march
   office: {
     bpm: 112,
@@ -543,12 +601,41 @@ function tick() {
   }
 }
 
+// How worn out the hold music is: 0 is fresh, and every transfer makes it a little worse.
+let wear = 0
+export function setMusicWear(n) {
+  wear = Math.max(0, Math.min(8, n || 0))
+}
+
 function playNote(e, t, spb) {
+  if (cur.id === 'hold' && wear) return playWorn(e, t, spb)
   if (e.k === 'bass') osc('triangle', mtof(e.m), t, spb * 0.5, 0.22, musicBus)
   else if (e.k === 'pah') for (const m of e.c) osc('square', mtof(m), t, 0.08, 0.018, musicBus)
   else {
     // glockenspiel: a fundamental plus a bell partial
     osc('sine', mtof(e.m), t, Math.min(0.7, e.d * spb), 0.08, musicBus)
     osc('sine', mtof(e.m) * 2.76, t, 0.25, 0.02, musicBus)
+  }
+}
+
+// Worn hold music: notes go out of tune, the tape wobbles, some notes resign, and it buzzes.
+function playWorn(e, t, spb) {
+  const sour = (m) => mtof(m) * 2 ** (((Math.random() - 0.5) * wear * 22) / 1200)
+  if (Math.random() < wear * 0.035) return
+  if (e.k === 'bass') {
+    osc(wear > 4 ? 'sawtooth' : 'triangle', sour(e.m), t, spb * 0.5, 0.2, musicBus)
+  } else if (e.k === 'pah') {
+    for (const m of e.c) osc('square', sour(m), t, 0.08, 0.018 + wear * 0.003, musicBus)
+  } else {
+    const o = osc(
+      wear > 5 ? 'triangle' : 'sine',
+      sour(e.m),
+      t,
+      Math.min(0.7, e.d * spb),
+      0.08,
+      musicBus,
+    )
+    vibrato(o.frequency, t, Math.min(0.8, e.d * spb) + 0.1, 3 + wear, wear * 3)
+    if (wear < 6) osc('sine', sour(e.m) * 2.76, t, 0.25, 0.02, musicBus)
   }
 }

@@ -50,6 +50,20 @@ const COLIN = {
     ],
     ['Has anyone seen the key to Room 7? No reason. Normal question.', 'Somebody shudders.'],
   ],
+  after8805: [
+    [
+      "I've had a look at that Form 78. Normal form. Nothing to see. I've filed it under F.",
+      'The whole office turns, very slowly, to look at the filing cabinet.',
+    ],
+    [
+      'Did my Tuesday on the phones. Somebody wanted Facilities. Can you imagine.',
+      'He has no idea it was you. Or he does, and is being normal about it.',
+    ],
+    [
+      "I've done a risk assessment of the toilet. Normal toilet. Risk: normal.",
+      'He has stapled it to the door. Nobody dares to take it down.',
+    ],
+  ],
   after6603: [
     [
       'Went to the seaside at the weekend. Normal sea. Water and everything.',
@@ -66,15 +80,17 @@ const COLIN = {
   ],
 }
 const colinSet = (f) =>
-  f.m_solved
-    ? COLIN.after7704
-    : f.o_solved
-      ? COLIN.after6603
-      : f.c_solved
-        ? COLIN.after5502
-        : f.solved
-          ? COLIN.after4471
-          : COLIN.start
+  f.h_solved
+    ? COLIN.after8805
+    : f.m_solved
+      ? COLIN.after7704
+      : f.o_solved
+        ? COLIN.after6603
+        : f.c_solved
+          ? COLIN.after5502
+          : f.solved
+            ? COLIN.after4471
+            : COLIN.start
 
 const cheated = (f) => !!(f.cheated || f.c_cheated || f.o_cheated || f.m_cheated)
 
@@ -137,6 +153,23 @@ const COMMITTEE = {
       ['The Committee', 'THE COMMITTEE MAY NOW BE REACHED BY TELEPHONE ONLY. VIA THE HELPDESK.'],
     ],
   },
+  8805: {
+    normal: [
+      [
+        'The Committee',
+        'INCIDENT 8805 IS CLOSED. THE HOLY FORM 7B HAS BEEN LOCATED. IT IS A TOILET RISK ASSESSMENT.',
+      ],
+      [
+        'The Committee',
+        'THE COMMITTEE KNEW THIS ALL ALONG. THE COMMITTEE WAS WAITING FOR YOU TO NOTICE.',
+      ],
+      [
+        'The Committee',
+        'THE COMMITTEE NOW REQUIRES FORM 78. THE COMMITTEE IS PUTTING YOU ON HOLD.',
+      ],
+      'The eyebrows on the poster lift by two whole millimetres. Nobody in the Department has ever seen that before.',
+    ],
+  },
   6603: {
     normal: [
       [
@@ -186,6 +219,9 @@ function memos(f) {
         : 'MEMO: Room 7 is closed until further notice. Do not ask why. Do not ask about Cubicle B.',
     )
   }
+  if (f.h_solved) {
+    m.push('NOTICE: Form 7B is a toilet risk assessment. Please stop asking Facilities about it.')
+  }
   if (f.o_solved) {
     m.push(
       f.o_cheated
@@ -215,6 +251,7 @@ export default {
     city: [897, 470],
     ocean: [897, 470],
     mount: [897, 470],
+    helpdesk: [897, 470],
   },
   onEnter(g) {
     const f = g.st.f
@@ -233,6 +270,10 @@ export default {
     if (f.m_solved && !f.ack7704) {
       f.ack7704 = true
       g.say(...COMMITTEE[7704][f.m_cheated ? 'cheat' : 'normal'])
+    }
+    if (f.h_solved && !f.ack8805) {
+      f.ack8805 = true
+      g.say(...COMMITTEE[8805].normal)
     }
   },
   eyes: [
@@ -377,6 +418,15 @@ export default {
               'My in-tray. One incident report, marked URGENT, VERY URGENT and ALSO URGENT.',
             )
           }
+          if (f.h_solved && !f.h_form78) {
+            return g.look('My in-tray. One form, marked URGENT. It is a Form 78. Of course it is.')
+          }
+          if (f.h_form78) return g.look('Empty. No Form 79. Yet.')
+          if (f.m_solved && !f.h_report) {
+            return g.look(
+              'Incident 8805. It says only: PLEASE HOLD. There is a telephone number at the bottom. It is very long.',
+            )
+          }
           if (f.o_solved && !f.m_report) {
             return g.look(
               'Incident 7704. Marked URGENT, and stapled to a smaller form marked PERMIT TO BE URGENT.',
@@ -431,6 +481,25 @@ export default {
               'You take Incident Report 7704: "Mount Bureaucracy. The Summit Permit Office is closed until someone submits a Summit Permit, which can only be obtained at the Summit. Please climb it."',
               ['Inspector', 'Circular. Lovely. Bring crampons.'],
             )
+          }
+          if (f.m_solved && !f.h_report) {
+            f.h_report = true
+            g.st.incident = '8805'
+            g.give('report8805')
+            return g.say(
+              'You take Incident Report 8805: "The Helpdesk. Room 7 is closed. Facilities may be contacted by telephone only, via the Helpdesk. Calls may be recorded, ignored, or both."',
+              [
+                'Inspector',
+                'Room 7. Cubicle B. This is it. The Holy Form 7B. I just have to ring a helpdesk.',
+              ],
+              ['Inspector', 'How hard can that be?'],
+              'Somewhere in the building, hold music begins to play, softly, as if it has been waiting for this.',
+            )
+          }
+          if (f.h_solved && !f.h_form78) {
+            f.h_form78 = true
+            g.give('form78')
+            return g.say('You pick up Form 78.', () => g.curtain())
           }
           g.look('Empty. I checked underneath. Also empty.')
         },
@@ -541,6 +610,7 @@ export default {
         if (g.has('report6603'))
           dests.push(['Ocean of Administrative Forms', () => g.travel('ocean')])
         if (g.has('report7704')) dests.push(['Mount Bureaucracy', () => g.travel('mount')])
+        if (g.has('report8805')) dests.push(['The Helpdesk', () => g.travel('helpdesk')])
         if (!dests.length) {
           return g.say([
             'Lift',
@@ -681,7 +751,9 @@ export default {
       !f.report ||
       (f.solved && !f.c_report) ||
       (f.c_solved && !f.o_report) ||
-      (f.o_solved && !f.m_report)
+      (f.o_solved && !f.m_report) ||
+      (f.m_solved && !f.h_report) ||
+      (f.h_solved && !f.h_form78)
     ) {
       d.piv(342, 292, d.wob(3, 0.04), () => {
         d.cut(d.R(-32, -6, 64, 14), '#ffffff', 2)

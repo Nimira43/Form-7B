@@ -6,6 +6,7 @@ export const PROPS = {
   flavour: 'the banana flavour',
   reverse: 'the reversibility',
   up: 'the this-way-up-ness',
+  queue: 'the first place in the queue',
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 

@@ -72,3 +72,49 @@ export const after6603 = () => {
   })
   return s
 }
+
+export const after7704 = () => {
+  const s = after6603()
+  const st = s.st
+  st.incident = '7704'
+  st.inv.push('report7704', 'slip')
+  // the comebacks a full playthrough has overheard by now
+  st.retorts = ['latin', 'triplicate', 'noWrong', 'beanie', 'inside', 'post', 'pending']
+  Object.assign(st.f, {
+    m_report: true,
+    m_been: true,
+    m_met: true,
+    m_danced: true,
+    m_assentGiven: true,
+    m_refGiven: true,
+    m_permit: true,
+    m_upright: true,
+    c_up: 'used',
+    m_solved: true,
+    ack7704: true,
+  })
+  return s
+}
+
+export const after8805 = () => {
+  const s = after7704()
+  const st = s.st
+  st.incident = '8805'
+  st.inv.push('report8805', 'ticket78', 'form7b')
+  st.retorts.push('normal', 'offon', 'hold')
+  Object.assign(st.f, {
+    h_report: true,
+    h_been: true,
+    h_called: true,
+    h_first: true,
+    h_forms: true,
+    h_reality: true,
+    h_exist: true,
+    h_pending: true,
+    h_through: true,
+    h_solved: true,
+    ack8805: true,
+    c_queue: 'used',
+  })
+  return s
+}

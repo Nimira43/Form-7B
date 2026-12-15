@@ -116,4 +116,27 @@ export default {
     d: () =>
       'MASTER INDEX. FORM 7B. Filed under: FACILITIES. Location: ROOM 7, CUBICLE B. I have a terrible feeling about this.',
   },
+  report8805: {
+    n: () => 'Incident Report 8805',
+    d: () =>
+      '"The Helpdesk. Room 7 is closed. Facilities may be contacted by telephone only, via the Helpdesk. Calls may be recorded, ignored, or both."',
+    // Trying to cheat at the Helpdesk only gets the cheat transferred.
+    stamp: {
+      APPROVED: (g) => g.cheat(),
+    },
+  },
+  ticket78: {
+    n: () => 'Queue ticket (78? 7B?)',
+    d: () =>
+      'A queue ticket. Number 78. Or 7B. The ink has run. Squint one way and it is a seventy-eight. Squint the other and it is the Holy Grail.',
+  },
+  form7b: {
+    n: () => 'The Holy Form 7B',
+    d: () =>
+      'Form 7B: Toilet Risk Assessment. Risks identified: the floor, mostly. Recommendation: wash hands. Approved by Facilities, Cubicle B.',
+  },
+  form78: {
+    n: () => 'Form 78',
+    d: () => 'Form 78. It was in my in-tray all along.',
+  },
 }
